@@ -2120,6 +2120,11 @@ hands it events.
   `AppState::quoteSelection`, which `buildRequest()` hands the builder as
   `BuildRequest::quoteOnly` in place of the message's own lines; nothing
   selected quotes the whole message, as an answer begun outside the mode does.
+  **A selection beginning inside a quoted line is given that line's prefix
+  back** (`reader_select::quotedText()`, the clipboard keeping
+  `selectedText()`): picked out of the middle it is still the quote it was,
+  and without the prefix it would be quoted under the author's initials as
+  their own words.
   `answer()` settles it for every answer rather than only for one begun in the
   mode, because `n` stands an area picker between the key and the reply: a
   picker given up on would otherwise leave a selection behind for the next

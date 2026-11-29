@@ -961,7 +961,7 @@ void answer(AppState& state, Command command) {
     if (state.readSelect.on) {
         if (reader_select::hasSelection(state)) {
             state.quoteSelection =
-                config::text::splitLines(reader_select::selectedText(state));
+                config::text::splitLines(reader_select::quotedText(state));
         }
         reader_select::stop(state);
     }

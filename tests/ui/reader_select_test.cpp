@@ -529,6 +529,35 @@ TEST_CASE("A reply from the mode quotes what is selected and nothing else "
     CHECK_FALSE(state.quoteSelection);
 }
 
+TEST_CASE("A selection from the middle of a quote is quoted as that quote "
+          "[messageread][select][compose]") {
+    Reader reader({" YG> Could you please resend it directly this time?"});
+    auto& state = reader.state;
+
+    reader.key(Event::Character('v'));
+    for (int i = 0; i < 15; ++i) reader.key(Event::ArrowRight);
+    for (int i = 0; i < 35; ++i) reader.key(shifted(Event::Name::ArrowRight));
+    REQUIRE(reader_select::selectedText(state) == "please resend it directly this time");
+    CHECK(reader_select::quotedText(state) ==
+          " YG> please resend it directly this time");
+
+    reader.key(Event::Character('q'));
+    REQUIRE(state.navigator.current() == ScreenId::Compose);
+    CHECK(editorHolds(state, " YG>> please resend it directly this time"));
+}
+
+TEST_CASE("A selection taking in part of a quote prefix gets the whole of it "
+          "[messageread][select]") {
+    Reader reader({" YG> Could you please resend it?"});
+    auto& state = reader.state;
+
+    reader.key(Event::Character('v'));
+    for (int i = 0; i < 2; ++i) reader.key(Event::ArrowRight);
+    for (int i = 0; i < 8; ++i) reader.key(shifted(Event::Name::ArrowRight));
+    REQUIRE(reader_select::selectedText(state) == "G> Could");
+    CHECK(reader_select::quotedText(state) == " YG> Could");
+}
+
 TEST_CASE("A reply from the mode with nothing selected quotes the whole message "
           "[messageread][select][compose]") {
     Reader reader({"Hello world", "second line"});

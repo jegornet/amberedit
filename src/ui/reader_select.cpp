@@ -6,6 +6,7 @@
 #include <utility>
 #include <vector>
 
+#include "app/quoting.hpp"
 #include "ui/event_util.hpp"
 #include "ui/header_format.hpp"
 #include "ui/screens/compose_screen.hpp"
@@ -676,6 +677,41 @@ std::string selectedText(const AppState& state) {
         }
     }
     return out;
+}
+
+std::string quotedText(const AppState& state) {
+    std::string text = selectedText(state);
+    const auto& select = state.readSelect;
+    if (text.empty() || select.inHeader) return text;
+
+    // The message's own line the selection begins in, put back together out of
+    // the rows the window broke it into, and where in it the selection begins.
+    const auto [from, to] = *selectionOf(select.text);
+    const auto rowText = [&](int row) -> const std::string& {
+        return select.text.lines[static_cast<size_t>(row)];
+    };
+    const auto continues = [&](int row) {
+        const auto at = static_cast<size_t>(row);
+        return at < state.readLines.size() && state.readLines[at].continues;
+    };
+    int first = from.row;
+    while (first > 0 && continues(first - 1)) --first;
+    std::string line;
+    size_t start = 0;
+    for (int row = first; row <= lastRow(state); ++row) {
+        if (row == from.row) start = line.size() + std::min(from.col, rowText(row).size());
+        line += rowText(row);
+        if (!continues(row)) break;
+        line += state.readLines[static_cast<size_t>(row)].joiner;
+    }
+
+    const app::QuotePrefix prefix = app::parseQuotePrefix(line);
+    if (prefix.level == 0 || start == 0) return text;
+    // A selection that took in part of the prefix gets the whole of it, and
+    // what it took of it is not said twice.
+    const size_t inPrefix =
+        start < prefix.length ? std::min(prefix.length - start, text.size()) : 0;
+    return line.substr(0, prefix.length) + text.substr(inPrefix);
 }
 
 bool arm(AppState& state, const Event& event) {

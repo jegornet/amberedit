@@ -66,6 +66,12 @@ void sync(AppState& state);
 /// break the message itself made is a line feed.
 [[nodiscard]] std::string selectedText(const AppState& state);
 
+/// What is selected, as an answer quotes it: `selectedText()`, but a selection
+/// beginning inside a quoted line is given that line's quote prefix back. A
+/// quote picked out from the middle is still that quote, and without the
+/// prefix it would be quoted as the author's own words, under their initials.
+[[nodiscard]] std::string quotedText(const AppState& state);
+
 /// A press on the reader's pane while the mode is off, under
 /// `reader_drag_to_select`: remembered for the drag that may follow it, and true
 /// where it was — nothing else on the screen acts on such a press. Whatever
