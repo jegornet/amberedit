@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.11.3 — 2026-11-30
 
 - add terminal_cursor: the terminal's own cursor marks where the typing goes, in the editor, the dialogs and the quick searches, rather than an inverted cell; off by default
 - the area list's quick search stands under the Area heading where the area column comes first, rather than jumping a column left

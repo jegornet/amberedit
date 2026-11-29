@@ -11,7 +11,7 @@
 %bcond_without check
 
 Name:           amberedit
-Version:        0.11.2
+Version:        0.11.3
 Release:        1%{?dist}
 Summary:        FidoNet mail editor
 
@@ -107,6 +107,13 @@ squish.cfg. Supports both UTF-8 and legacy encodings such as CP866 or CP437.
 %{_datadir}/%{name}/themes
 
 %changelog
+* Mon Nov 30 2026 Yegor Gluhov <git@jegor.net> - 0.11.3-1
+- add terminal_cursor: the terminal's own cursor marks where the typing goes, in the editor, the dialogs and the quick searches, rather than an inverted cell; off by default
+- the area list's quick search stands under the Area heading where the area column comes first, rather than jumping a column left
+- add theme roles tagline, tearline and origin, each falling back to footer
+- fix a reply quoting a selection from the middle of a quoted line under the author's initials instead of the quote's
+- a key stops the wheel scrolling still left over from a flick
+
 * Fri Nov 27 2026 Yegor Gluhov <git@jegor.net> - 0.11.2-1
 - transliterate Cyrillic a compose charset lacks (Привет → Privet) instead of writing question marks
 - send each frame as one synchronized update, so a list scrolled inside a dialog no longer flashes a band of the terminal's background
