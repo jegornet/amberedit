@@ -1860,8 +1860,8 @@ struct AppState {
                               config.listWheelThrottleMs);
     }
 
-    /// What is left of the flick the last change of what is in front of the user
-    /// ended. One counter again, and for the same reason: there is one wheel,
+    /// What is left of the flick the last change of what is in front of the
+    /// user, or the last key, ended. One counter again, and for the same reason: there is one wheel,
     /// and what it is still sending has nothing to do with what has since come
     /// up in front of it.
     WheelSettle wheelSettle;
@@ -1870,7 +1870,13 @@ struct AppState {
     /// box opened over one, or a box put away. The shell calls it, being the one
     /// place that sees every way that happens: Escape, a click, an area opened
     /// out of a dialog, one dialog handing the question to the next.
-    void wheelFocusChanged() { wheelSettle.focusChanged(monotonicMs()); }
+    void wheelFocusChanged() { wheelSettle.interrupt(monotonicMs()); }
+
+    /// Says that a key has been pressed. The notches still queued behind it
+    /// were sent before it, and answering them would undo what the key did —
+    /// `/` landing on the next unread area and the tail scrolling off it. The
+    /// ones that come after the tail has died out are the wheel again.
+    void wheelKeyPressed() { wheelSettle.interrupt(monotonicMs()); }
 
     /// Whether this event is a notch of the wheel left over from what was in
     /// front of the user before, which nothing is to be done about. Every event

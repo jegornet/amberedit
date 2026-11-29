@@ -1250,7 +1250,14 @@ Rules that hold the design together:
   `wheel_settle_ms` has passed since the change — that setting is what keeps a
   hand that goes on turning from meeting a dead wheel, and it is set against how
   long a hard flick reports for: 1500 by default, and 0 leaves the tail to land
-  where it falls. **Every event goes through `AppState::wheelLeftOver()`**,
+  where it falls. **A key ends the flick too**, through
+  `AppState::wheelKeyPressed()`, which the loop calls for every `Key` and
+  `Character` event once the drain has let it through: `/` on the area list
+  lands on the next unread area, and the notches queued behind the key would
+  carry the cursor straight off it. The key is not a change of focus — the
+  screen and the box are the ones they were — so `focusOf()` cannot be what
+  catches it. A click is not a key here: it is the pointer, and a drag is a
+  run of them. **Every event goes through `AppState::wheelLeftOver()`**,
   swallowing or not: the guard has no other way to see when a run ends. The gap
   that ends a run is a constant and not a setting, and the tail cannot be told
   from a flick begun inside the window — the same limit of what the terminal

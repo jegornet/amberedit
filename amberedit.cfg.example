@@ -1381,12 +1381,13 @@ list_wheel_throttle_ms 200
 # reporting them once the finger has left it — so the ones still coming when Esc
 # closes the reader, when a box opens over it or when the right arrow walks to
 # the next message were aimed at what has just been put away, and would scroll
-# what took its place instead. They are swallowed while they keep arriving, and
-# this is how long that may go on for; past it a hand that keeps turning the
-# wheel gets what is now in front of it. A flick begun inside that time is lost
-# with the tail — nothing the terminal reports tells the two apart — so raise
-# this only as far as the tails you actually see. 0 turns it off, and the tail
-# lands where it falls.
+# what took its place instead. Any other key ends the flick too: / on the area
+# list stays on the unread area it went to. They are swallowed while they keep
+# arriving, and this is how long that may go on for; past it a hand that keeps
+# turning the wheel gets what is now in front of it. A flick begun inside that
+# time is lost with the tail — nothing the terminal reports tells the two
+# apart — so raise this only as far as the tails you actually see. 0 turns it off,
+# and the tail lands where it falls.
 wheel_settle_ms 1500
 
 # --- dates --------------------------------------------------------------------

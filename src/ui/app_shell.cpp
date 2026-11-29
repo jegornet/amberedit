@@ -777,6 +777,13 @@ int runApp(app::AreaManager& manager, const config::AppConfig& config,
         // resize — ends the drain and is answered below as it always is.
         while (state.wheelLeftOver(event)) event = terminal.poll();
 
+        // A key ends the flick it was pressed in the middle of, as a change of
+        // screen does: what the wheel had sent before it is dropped, and what it
+        // sends after a pause is answered. Only a key — a click or a drag is the
+        // pointer, and a resize is nobody asking for anything.
+        if (event.kind() == Event::Kind::Key || event.kind() == Event::Kind::Character)
+            state.wheelKeyPressed();
+
         // A resize is not a keystroke: the frame above has already been drawn to
         // the new size, and there is nothing else for it to mean.
         if (event == Event::Resize) continue;

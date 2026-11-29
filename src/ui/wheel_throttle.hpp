@@ -84,8 +84,13 @@ inline constexpr Millis kWheelSettleMs = 200;
 /// already stopped. Entering an area is the same the other way about, and so is
 /// a box opening over the reader: the tail scrolls the list inside it.
 ///
-/// A change of what the wheel is aimed at therefore ends whatever run was in
-/// flight: its notches are swallowed for as long as they keep arriving, and the
+/// A key pressed in the middle of a flick is the same: `/` on the area list
+/// puts the cursor on the next unread area, and the notches still queued behind
+/// the key would carry it straight off again. The key was the user saying where
+/// to be, and what the wheel sent before it is not to overrule that.
+///
+/// A change of what the wheel is aimed at, or a key, therefore ends whatever
+/// run was in flight: its notches are swallowed for as long as they keep arriving, and the
 /// wheel is live again on the first notch that comes after a gap of `settleMs`,
 /// on the first one turning the other way, or once `capMs` — `wheel_settle_ms`
 /// — has passed since the change. A fresh flick begun inside that window is
@@ -105,14 +110,15 @@ struct WheelSettle {
     /// arriving.
     bool blocking{false};
 
-    /// Something else is in front of the user as of `now` — another screen, or
-    /// a box opened over one, or the box that has taken another's place.
-    void focusChanged(Millis now) {
+    /// The run in flight is over as of `now`: something else is in front of the
+    /// user — another screen, a box opened over one, the box that has taken
+    /// another's place — or a key has been pressed.
+    void interrupt(Millis now) {
         blocking = true;
         since = now;
     }
 
-    /// Whether this notch belongs to the flick that change ended, and is to be
+    /// Whether this notch belongs to the flick `interrupt()` ended, and is to be
     /// answered by nothing at all. `delta` is what `wheelDelta()` read off the
     /// event, so 0 — anything that is not a notch — is never swallowed.
     bool swallows(int delta, Millis now, Millis settleMs, Millis capMs) {

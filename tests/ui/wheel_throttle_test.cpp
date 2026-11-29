@@ -103,7 +103,7 @@ TEST_CASE(
     WheelSettle settle;
     CHECK_FALSE(swallowed(settle, 1, 1000));
     CHECK_FALSE(swallowed(settle, 1, 1020));
-    settle.focusChanged(1030);
+    settle.interrupt(1030);
     CHECK(swallowed(settle, 1, 1040));
     CHECK(swallowed(settle, 1, 1080));
     CHECK(swallowed(settle, 1, 1140));
@@ -118,13 +118,13 @@ TEST_CASE("A change with the wheel at rest swallows nothing [wheel]") {
     // Escape pressed by somebody who has not touched the wheel at all, and then
     // the wheel: there is no run for the notch to belong to.
     WheelSettle settle;
-    settle.focusChanged(1000);
+    settle.interrupt(1000);
     CHECK_FALSE(swallowed(settle, 1, 1010));
 
     // The same where the last notch is older than the window.
     WheelSettle stale;
     CHECK_FALSE(swallowed(stale, 1, 1000));
-    stale.focusChanged(1500);
+    stale.interrupt(1500);
     CHECK_FALSE(swallowed(stale, 1, 1510));
 }
 
@@ -132,7 +132,7 @@ TEST_CASE("Turning the wheel back is the user and is answered [wheel]") {
     // A tail carries on the way the flick was going. The other way is a hand.
     WheelSettle settle;
     CHECK_FALSE(swallowed(settle, 1, 1000));
-    settle.focusChanged(1010);
+    settle.interrupt(1010);
     CHECK(swallowed(settle, 1, 1020));
     CHECK_FALSE(swallowed(settle, -1, 1040));
     // And from there the wheel is live: the run being swallowed is over.
@@ -144,7 +144,7 @@ TEST_CASE("A hand that goes on turning gets the new screen back [wheel]") {
     // steadily across the change would never reach what it is over.
     WheelSettle settle;
     CHECK_FALSE(swallowed(settle, 1, 1000));
-    settle.focusChanged(1000);
+    settle.interrupt(1000);
     for (Millis at = 1020; at <= 1000 + kCapMs; at += 20) CHECK(swallowed(settle, 1, at));
     CHECK_FALSE(swallowed(settle, 1, 1000 + kCapMs + 20));
     CHECK_FALSE(swallowed(settle, 1, 1000 + kCapMs + 40));
@@ -156,9 +156,9 @@ TEST_CASE("A box opening over a screen ends the run like a screen does [wheel]")
     // told is that something else is in front of the user, not which of the two.
     WheelSettle settle;
     CHECK_FALSE(swallowed(settle, 1, 1000));
-    settle.focusChanged(1010);  // the box opened
+    settle.interrupt(1010);  // the box opened
     CHECK(swallowed(settle, 1, 1020));
-    settle.focusChanged(1030);  // and was put away again
+    settle.interrupt(1030);  // and was put away again
     CHECK(swallowed(settle, 1, 1040));
 }
 
@@ -167,10 +167,24 @@ TEST_CASE("Anything that is not a notch passes through [wheel]") {
     // not it is swallowing one; only a notch is ever answered by nothing.
     WheelSettle settle;
     CHECK_FALSE(swallowed(settle, 1, 1000));
-    settle.focusChanged(1010);
+    settle.interrupt(1010);
     CHECK_FALSE(swallowed(settle, 0, 1020));
-    // A keystroke in the middle of the tail leaves the tail where it was.
+    // An event that is not a notch, in the middle of the tail, leaves the tail
+    // where it was.
     CHECK(swallowed(settle, 1, 1030));
+}
+
+TEST_CASE("A key pressed mid-flick drops the notches queued behind it [wheel]") {
+    // `/` on the area list while the wheel is still sending: the cursor lands on
+    // the next unread area, and what the wheel sent before the key does not
+    // carry it off again. The wheel turned after a pause is answered.
+    WheelSettle settle;
+    CHECK_FALSE(swallowed(settle, 1, 1000));
+    CHECK_FALSE(swallowed(settle, 1, 1010));
+    settle.interrupt(1015);  // the key
+    CHECK(swallowed(settle, 1, 1020));
+    CHECK(swallowed(settle, 1, 1025));
+    CHECK_FALSE(swallowed(settle, 1, 1025 + kSettleMs + 1));
 }
 
 TEST_CASE("wheel_settle_ms 0 leaves the tail where it falls [wheel]") {
@@ -179,7 +193,7 @@ TEST_CASE("wheel_settle_ms 0 leaves the tail where it falls [wheel]") {
     // a change of screen notwithstanding.
     WheelSettle settle;
     CHECK_FALSE(settle.swallows(1, 1000, kSettleMs, 0));
-    settle.focusChanged(1010);
+    settle.interrupt(1010);
     for (Millis at = 1020; at < 1200; at += 20)
         CHECK_FALSE(settle.swallows(1, at, kSettleMs, 0));
 
@@ -187,7 +201,7 @@ TEST_CASE("wheel_settle_ms 0 leaves the tail where it falls [wheel]") {
     // than going on being swallowed by a guard nobody asked for.
     WheelSettle live;
     CHECK_FALSE(live.swallows(1, 1000, kSettleMs, kCapMs));
-    live.focusChanged(1010);
+    live.interrupt(1010);
     CHECK(live.swallows(1, 1020, kSettleMs, kCapMs));
     CHECK_FALSE(live.swallows(1, 1040, kSettleMs, 0));
     CHECK_FALSE(live.swallows(1, 1060, kSettleMs, kCapMs));

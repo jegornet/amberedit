@@ -6,6 +6,7 @@
 - the area list's quick search stands under the Area heading where the area column comes first, rather than jumping a column left
 - add theme roles tagline, tearline and origin, each falling back to footer
 - fix a reply quoting a selection from the middle of a quoted line under the author's initials instead of the quote's
+- a key stops the wheel scrolling still left over from a flick
 
 ## 0.11.2 — 2026-11-27
 
