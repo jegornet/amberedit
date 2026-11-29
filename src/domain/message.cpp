@@ -96,6 +96,7 @@ void markFooter(std::vector<MessageLine>& lines) {
     skipToVisible();
     if (index >= 0 && isOriginLine(at(index).text)) {
         at(index).footer = true;
+        at(index).footerPart = FooterPart::Origin;
         --index;
         skipToVisible();
     }
@@ -103,12 +104,16 @@ void markFooter(std::vector<MessageLine>& lines) {
     // routinely do — so this is checked whether or not an origin was found.
     if (index >= 0 && isTearline(at(index).text)) {
         at(index).footer = true;
+        at(index).footerPart = FooterPart::Tearline;
         // And the tagline over it, on the line directly above and nowhere else:
         // nothing is stepped over here, a blank line included. A line opening
         // with "... " is an ellipsis far more often than it is a signature, and
         // standing against the tearline is the whole of what makes it one.
         --index;
-        if (index >= 0 && isTagline(at(index).text)) at(index).footer = true;
+        if (index >= 0 && isTagline(at(index).text)) {
+            at(index).footer = true;
+            at(index).footerPart = FooterPart::Tagline;
+        }
     }
 }
 

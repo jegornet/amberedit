@@ -553,7 +553,7 @@ Element bodyLine(const AppState::DisplayLine& source, theme::Color base, AppStat
 /// service lines', the footer's, a quote's by its depth, or the text's own.
 theme::Color baseColorOf(const AppState::DisplayLine& source) {
     if (source.kludge) return theme::palette.kludge;
-    if (source.footer) return theme::palette.footer;
+    if (source.footer) return theme::footerColor(source.footerPart);
     if (source.quoteDepth > 0) {
         return source.quoteDepth % 2 == 1 ? theme::palette.quoteOdd
                                           : theme::palette.quoteEven;
@@ -1915,6 +1915,7 @@ void wrapCanvasBody(AppState& state, const domain::MessageBody& body, int width,
         for (auto& row : wrapText(line.text, width)) {
             state.readLines.push_back(
                 {std::move(row), line.kludge, 0, line.footer, {}, {}});
+            state.readLines.back().footerPart = line.footerPart;
         }
     }
     flush();
@@ -1959,6 +1960,7 @@ void wrapBody(AppState& state, const domain::MessageBody& body, int width) {
         if (shown.empty()) {
             state.readLines.push_back(
                 {std::string{}, line.kludge, 0, line.footer, {}, {}});
+            state.readLines.back().footerPart = line.footerPart;
             continue;
         }
 
@@ -1996,7 +1998,8 @@ void wrapBody(AppState& state, const domain::MessageBody& body, int width) {
                 {std::move(rows[i]), line.kludge, depth, line.footer,
                  colored ? std::move(runs[i]) : std::vector<bbs::ColorRun>{},
                  searched ? std::move(found[i]) : std::vector<encoding::TextMatch>{},
-                 std::move(links[i]), false, continues, std::move(joiner)});
+                 std::move(links[i]), false, continues, std::move(joiner),
+                 line.footerPart});
         }
     }
 }
@@ -2308,7 +2311,7 @@ Element render(AppState& state) {
         // Whatever the line would be without its links: they color the address
         // alone, so a link in a quote leaves the quote around it intact.
         const theme::Color base =
-            source.footer ? theme::palette.footer
+            source.footer ? theme::footerColor(source.footerPart)
             : source.quoteDepth > 0
                 ? (source.quoteDepth % 2 == 1 ? theme::palette.quoteOdd
                                               : theme::palette.quoteEven)

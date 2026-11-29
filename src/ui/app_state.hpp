@@ -923,6 +923,9 @@ struct AppState {
         /// line the window broke is one line on the clipboard.
         bool continues{false};
         std::string joiner;
+        /// Which line of the footer this row is part of, carried onto a wrapped
+        /// continuation as `footer` is: it is what picks the row's color.
+        domain::FooterPart footerPart{domain::FooterPart::None};
     };
     std::vector<DisplayLine> readLines;
     int readScroll{0};

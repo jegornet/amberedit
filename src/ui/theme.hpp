@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include "domain/message.hpp"
 #include "support/error.hpp"
 #include "ui/term/color.hpp"
 #include "ui/term/element.hpp"
@@ -415,6 +416,14 @@ struct Palette {
     /// `dialog_background` and stand apart from `dialog_hint`, which is what a
     /// button that cannot be pressed is drawn in.
     Color footer = builtin_theme::kFooter;
+    /// Each line of the footer apart: the tagline, the tearline and the origin.
+    /// **A theme that says nothing about one draws it in `footer`**, so a theme
+    /// written before the three were split paints its footer as it always did,
+    /// and one that names a line paints that line its own way and leaves the
+    /// others to `footer`. Read through `footerColor()`.
+    Color tagline = builtin_theme::kFooter;
+    Color tearline = builtin_theme::kFooter;
+    Color origin = builtin_theme::kFooter;
     Color tableHeader = builtin_theme::kTableHeader;
     /// The fill under that line — every row `table_header` is written on, which
     /// is the heading row of either list, the title over a message being read
@@ -478,6 +487,10 @@ struct Palette {
 /// threading it through each of them would add a parameter to every render
 /// function to describe something that cannot change while they run.
 inline Palette palette;
+
+/// The color a line of the footer is drawn in — its own role, `tagline`,
+/// `tearline` or `origin` — and `footer` for a line that is none of them.
+[[nodiscard]] Color footerColor(domain::FooterPart part);
 
 /// `bold` where `selection_bold` is on and the element untouched where it is
 /// off — what every selection bar in the interface is written with in `bold`'s

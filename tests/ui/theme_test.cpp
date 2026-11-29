@@ -30,11 +30,13 @@ bool same(Color a, Color b) {
 
 /// The roles every shipped theme leaves commented out, which follow another of
 /// the theme's own where it does not name them — `background`, the compose
-/// screen's focused field and the screen's scrollbar. Named here because that is
-/// exactly what keeps them out of the keys the file states.
+/// screen's focused field, the screen's scrollbar and `footer`. Named here
+/// because that is exactly what keeps them out of the keys the file states.
 const char* const kUnstatedRoles[] = {"header_background",    "table_header_background",
                                       "dialog_focused_field", "dialog_focused_text",
-                                      "dialog_scroll_track",  "dialog_scroll_thumb"};
+                                      "dialog_scroll_track",  "dialog_scroll_thumb",
+                                      "tagline",              "tearline",
+                                      "origin"};
 
 /// A palette with every color role set to `index`, and how many that was.
 struct Everywhere {
@@ -600,11 +602,37 @@ TEST_CASE("Every shipped theme states the same keys [theme]") {
 
     // `themes/blue_header.cfg` and `themes/golded_colors.cfg` write in one of the
     // two fills every other shipped theme leaves commented out, so they state
-    // that key and nothing else besides.
+    // that key and nothing else besides — but for `tagline`, which
+    // `themes/golded_colors.cfg` alone writes in.
     std::set<std::string> withFill = written;
     withFill.insert("header_background");
     CHECK(keysOf("themes/blue_header.cfg") == withFill);
-    CHECK(keysOf("themes/golded_colors.cfg") == withFill);
+    std::set<std::string> golded = withFill;
+    golded.insert("tagline");
+    CHECK(keysOf("themes/golded_colors.cfg") == golded);
+}
+
+TEST_CASE("The lines of the footer follow footer and win over it [theme]") {
+    // Left out, each is `footer`, so a theme written before the three were split
+    // paints its footer exactly as it did.
+    const Palette plain = valueOf(parsePalette("footer 23\n"));
+    CHECK(same(plain.tagline, Color{23}));
+    CHECK(same(plain.tearline, Color{23}));
+    CHECK(same(plain.origin, Color{23}));
+
+    // Named, a line is its own whichever side of `footer` it is written on, and
+    // the lines left out still follow `footer`.
+    const Palette below = valueOf(parsePalette("footer 23\ntagline 244\n"));
+    const Palette above = valueOf(parsePalette("tagline 244\nfooter 23\n"));
+    for (const Palette& theme : {below, above}) {
+        CHECK(same(theme.footer, Color{23}));
+        CHECK(same(theme.tagline, Color{244}));
+        CHECK(same(theme.tearline, Color{23}));
+        CHECK(same(theme.origin, Color{23}));
+    }
+
+    // The old spelling of `footer` is followed the same way.
+    CHECK(same(valueOf(parsePalette("trailer 23\n")).origin, Color{23}));
 }
 
 TEST_CASE("Nothing a shipped theme draws a box with is the box's own color [theme]") {

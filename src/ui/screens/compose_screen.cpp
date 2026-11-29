@@ -2543,7 +2543,7 @@ Element render(AppState& state) {
     // place stops being a footer here exactly when it stops being one there.
     std::vector<domain::MessageLine> marked;
     marked.reserve(state.edit.lines.size());
-    for (const auto& line : state.edit.lines) marked.push_back({line, false, false});
+    for (const auto& line : state.edit.lines) marked.push_back({line, false, false, domain::FooterPart::None});
     domain::markFooter(marked);
 
     const int rows = editorRows(state);
@@ -2669,7 +2669,8 @@ Element render(AppState& state) {
         // as it is in the reader.
         const int depth = quoteDepth(line);
         const theme::Color base =
-            marked[static_cast<size_t>(row.line)].footer ? theme::palette.footer
+            marked[static_cast<size_t>(row.line)].footer
+                ? theme::footerColor(marked[static_cast<size_t>(row.line)].footerPart)
             : depth > 0
                 ? (depth % 2 == 1 ? theme::palette.quoteOdd : theme::palette.quoteEven)
                 : theme::palette.text;

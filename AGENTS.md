@@ -1018,9 +1018,10 @@ Rules that hold the design together:
   `markFooter()` flags them, `MessageLine::footer` carries the flag,
   `quote_footer` decides whether an answer carries them, `closeMessage()` writes
   them, `withoutFooter()` takes them off a copy, `netmail_skip_footer` leaves
-  them off a robot's netmail, and the theme's `footer` paints them. The footer
-  of a message being read and the footer of the message being written are the
-  same block — the only question anywhere is whose — so neither is given a name
+  them off a robot's netmail, and the theme's `footer` paints them — or
+  `tagline`, `tearline` and `origin` one line each, where a theme names them.
+  The footer of a message being read and the footer of the message being
+  written are the same block — the only question anywhere is whose — so neither is given a name
   of its own. **Nothing in the tree calls it a trailer.** `quote_trailer` in a
   config and `trailer` in a theme are read as the old spellings they are, and
   that is the whole of what the word still does; `isSeenByPathVia()` in
@@ -3759,6 +3760,13 @@ taking a row.
   leaves both commented out, written with the theme's own focused pair so that
   uncommenting them changes nothing: a field in a box is lit as the compose
   screen's header lights one unless a theme says otherwise.
+  **`tagline`, `tearline` and `origin` follow `footer`** the same way, so a
+  theme naming both has the line win and one naming only `footer` paints the
+  three alike; `markFooter()` says which line is which on
+  `MessageLine::footerPart`, and `theme::footerColor()` is the one place a role
+  is picked for it. Every shipped theme leaves the three commented out but
+  `themes/golded_colors.cfg`, which states `tagline` and nothing else of them;
+  a test holds it to that.
   **`dialog_scroll_track` and `dialog_scroll_thumb` follow `scroll_track` and
   `scroll_thumb`** the same way: a box's bar is the screen's unless a theme
   says otherwise. Every shipped theme leaves them commented out but

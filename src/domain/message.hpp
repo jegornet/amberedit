@@ -317,6 +317,9 @@ struct MessageDraft {
 /// them. `Uns` and `Cfm` are not among them, for the reasons above.
 [[nodiscard]] std::vector<std::string> messageAttributeNames();
 
+/// Which line of the footer a line is, for whatever draws the three apart.
+enum class FooterPart { None, Tagline, Tearline, Origin };
+
 /// One line of a message body, in UTF-8.
 struct MessageLine {
     std::string text;
@@ -326,6 +329,9 @@ struct MessageLine {
     /// True for the tagline, tearline and origin line closing the message. See
     /// markFooter() for why this is a flag rather than a test on the text.
     bool footer{false};
+    /// Which of the three it is, set beside `footer` and None wherever that is
+    /// false.
+    FooterPart footerPart{FooterPart::None};
 };
 
 /// Flags the tagline, tearline and origin line that close a message.

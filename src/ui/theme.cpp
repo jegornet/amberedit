@@ -24,7 +24,7 @@ namespace {
 /// it.
 using Field = Color Palette::*;
 
-const std::array<std::pair<std::string_view, Field>, 49> kFields{{
+const std::array<std::pair<std::string_view, Field>, 52> kFields{{
     {"background", &Palette::background},
     {"selection", &Palette::selection},
     {"selection_text", &Palette::selectionText},
@@ -62,6 +62,9 @@ const std::array<std::pair<std::string_view, Field>, 49> kFields{{
     {"dimmed", &Palette::dimmed},
     {"scroll_thumb", &Palette::scrollThumb},
     {"footer", &Palette::footer},
+    {"tagline", &Palette::tagline},
+    {"tearline", &Palette::tearline},
+    {"origin", &Palette::origin},
     {"table_header", &Palette::tableHeader},
     {"table_header_background", &Palette::tableHeaderBackground},
     {"arealist_separator", &Palette::arealistSeparator},
@@ -81,10 +84,11 @@ const std::array<std::pair<std::string_view, Field>, 49> kFields{{
 /// three are fills a theme may want picked out and which the interface reads
 /// perfectly well without — see `Palette::headerBackground` — and a built-in
 /// near-black behind the headings of a theme painted on white is what taking
-/// the usual default would come to. The last four are a box's counterparts of
+/// the usual default would come to. The next four are a box's counterparts of
 /// the screen's: the field it is being typed in, which is the compose screen's
 /// focused field, and its scrollbar, which is the screen's, unless a theme says
-/// otherwise.
+/// otherwise. The last three are the lines of the footer, each `footer` unless
+/// a theme names it: a theme that names both lets the line win.
 struct Follower {
     std::string_view key;
     Field field;
@@ -98,7 +102,7 @@ struct Follower {
 /// right: a role is resolved after the one it follows, so `input_field` reads a
 /// `header_background` that has already taken the screen where the file named
 /// neither.
-const std::array<Follower, 7> kFollowers{{
+const std::array<Follower, 10> kFollowers{{
     {"header_background", &Palette::headerBackground, &Palette::background},
     {"table_header_background", &Palette::tableHeaderBackground, &Palette::background},
     {"input_field", &Palette::inputField, &Palette::headerBackground},
@@ -106,6 +110,9 @@ const std::array<Follower, 7> kFollowers{{
     {"dialog_focused_text", &Palette::dialogFocusedText, &Palette::focusedText},
     {"dialog_scroll_track", &Palette::dialogScrollTrack, &Palette::scrollTrack},
     {"dialog_scroll_thumb", &Palette::dialogScrollThumb, &Palette::scrollThumb},
+    {"tagline", &Palette::tagline, &Palette::footer},
+    {"tearline", &Palette::tearline, &Palette::footer},
+    {"origin", &Palette::origin, &Palette::footer},
 }};
 
 /// The keys that are not colors, the same way round: the name in the file
@@ -235,6 +242,20 @@ tl::expected<Palette, ErrorPtr> fromEntries(
 }
 
 }  // namespace
+
+Color footerColor(domain::FooterPart part) {
+    switch (part) {
+        case domain::FooterPart::Tagline:
+            return palette.tagline;
+        case domain::FooterPart::Tearline:
+            return palette.tearline;
+        case domain::FooterPart::Origin:
+            return palette.origin;
+        case domain::FooterPart::None:
+            break;
+    }
+    return palette.footer;
+}
 
 term::Element selectionBold(term::Element child) {
     if (!palette.selectionBold) return child;
