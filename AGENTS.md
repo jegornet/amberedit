@@ -598,19 +598,18 @@ The shape, the same in both languages:
 ```
 Subject: New in AmberEdit 0.9.1
 
-[MOD] `netmail_skip_template` and `netmail_skip_footer` now accept `*` to match
-every recipient (i.e. no template or no footer on any netmail)
+[MOD] `netmail_skip_template` and `netmail_skip_footer` now accept `*` to match every recipient (i.e. no template or no footer on any netmail)
 
-[FIX] exporting a message to a text file omitted kludges; they are now included
-when the reader is showing them
+[FIX] exporting a message to a text file omitted kludges; they are now included when the reader is showing them
 ```
 
 - **The subject** is `New in AmberEdit <version>` and `Новое в AmberEdit
   <version>`, a blank line under it.
 - **One entry per change**, opening with its tag, lower case after it, no full
-  stop at the end, a blank line between entries. Wrapped so that no line is
-  longer than 79 columns, the continuation flush with the tag — a message read
-  on an 80-column terminal.
+  stop at the end, a blank line between entries. **Each entry is one line,
+  never wrapped**, however long: the reader that shows the echo wraps it to
+  its own window, and a break put in here stands in the middle of every one
+  of those lines.
 - **Setting names, theme roles, tokens and command names stand in backticks** and
   are never translated; keys are written as KEYS.md writes them (`Alt-B`,
   `Ctrl-W`). The Russian text uses the words FTN users use — кладж, нетмейл,
