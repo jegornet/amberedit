@@ -1442,10 +1442,18 @@ struct AppConfig {
     /// the moment the program is run, and a command naming it nowhere is
     /// refused as the config is read.
     ///
-    /// Empty by default, which is what makes a click on a link do nothing:
-    /// there is no browser every machine has, and guessing at one would open
-    /// something the user never named.
-    std::vector<std::string> urlHandler;
+    /// `@copy` alone (`kUrlCopy`) runs nothing and puts the link on the
+    /// clipboard instead, which is the default: there is no browser every
+    /// machine has, and guessing at one would open something the user never
+    /// named, while a clipboard is there wherever AmberEdit runs. Read through
+    /// `urlHandlerCopies()`. Empty makes a click on a link do nothing, which no
+    /// config line can write.
+    std::vector<std::string> urlHandler{std::string(kUrlCopy)};
+
+    /// Whether a click on a link copies it rather than running a program.
+    [[nodiscard]] bool urlHandlerCopies() const {
+        return urlHandler.size() == 1 && urlHandler.front() == kUrlCopy;
+    }
 
     /// The program a message is written in, from `external_editor`: the command
     /// and its arguments as they were written, with `$msg` still standing
@@ -1513,6 +1521,9 @@ struct AppConfig {
     /// is what refuses a command that names it nowhere, and the two have to
     /// agree on the word.
     static constexpr std::string_view kUrlPlaceholder = "$url";
+
+    /// The `urlhandler` value that copies the link instead of opening it.
+    static constexpr std::string_view kUrlCopy = "@copy";
 
     /// What `external_editor` writes the file the message is in in place of,
     /// wherever in an argument it stands. Spelled here for the same reason

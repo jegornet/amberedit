@@ -527,8 +527,14 @@ TEST_CASE("AppConfig reads the link underline setting [app_config]") {
 }
 
 TEST_CASE("AppConfig reads the URL handler [app_config]") {
-    // Nothing by default, which is what makes a click on a link do nothing.
-    CHECK(with("").urlHandler.empty());
+    // Copying by default: no browser is on every machine.
+    CHECK(with("").urlHandlerCopies());
+    CHECK(with("urlhandler @copy\n").urlHandlerCopies());
+    CHECK(with("urlhandler @COPY\n").urlHandler == std::vector<std::string>{"@copy"});
+    CHECK_FALSE(with("urlhandler lynx $url\n").urlHandlerCopies());
+    // `@copy` is a value only alone; beside a program it is an argument, and
+    // the command still has to say where the link goes.
+    CHECK_FALSE(loads("urlhandler lynx @copy\n"));
     CHECK(with("urlhandler lynx $url\n").urlHandler ==
           std::vector<std::string>{"lynx", "$url"});
     // The command line is kept as it was written, quotes and all: it is run

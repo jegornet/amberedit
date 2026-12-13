@@ -1890,6 +1890,13 @@ tl::expected<bool, ErrorPtr> applySetting(AppConfig& cfg, const CfgEntry& entry)
         cfg.underlineLinks = *read;
     } else if (key == "urlhandler") {
         if (entry.values.empty()) return entry.fail("urlhandler names no program");
+        // `@copy` names no program at all: the link goes to the clipboard.
+        // Kept in the one spelling `urlHandlerCopies()` compares against.
+        if (entry.values.size() == 1 &&
+            text::iequals(entry.values.front(), AppConfig::kUrlCopy)) {
+            cfg.urlHandler = {std::string(AppConfig::kUrlCopy)};
+            return true;
+        }
         // The link has to land somewhere in what runs, and only the line can
         // say where: a browser takes it as an argument, a script may want it
         // inside one. A command that never writes it down would open whatever

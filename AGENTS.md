@@ -3723,10 +3723,16 @@ taking a row.
   that where it landed is a single box: a search lighting part of an address
   splits it into several runs, and a click has to be tested against the whole of
   it. Those boxes are `AppState::readUrlLinks`, filled by the reader's
-  `render()` — and only where `urlhandler` names a program, since with none a
-  click on a link does nothing and there is nothing to test it against. The
+  `render()` — and only where `urlhandler` is not empty, since with an empty one
+  a click on a link does nothing and there is nothing to test it against. The
   vector is built to its final size before the frame is laid out, for the reason
   `readThreadLinks` is.
+- **`urlhandler @copy` copies the link and runs nothing**, and it is the
+  default: no browser is on every machine, and a clipboard is. The click is
+  answered on the spot through the same `copyText()` `reader.copy` goes through,
+  so `clipboard` says where it lands and `clipboard_copy_indicate` whether the
+  "Copied" box goes up; `urlRequested` is left alone and the terminal is never
+  handed over. `AppConfig::urlHandlerCopies()` is the one question asked.
 - **An address is found on the line, not on the row.** The scanning happens
   where the body is wrapped — `linksForRows()` beside `foundForRows()`, cutting
   the line's links up between its rows the same way — and each row carries what

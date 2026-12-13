@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- add urlhandler @copy: a click on a link copies it to the clipboard; the default where urlhandler is not set
 - fix editor delete-line button selecting part of the next line
 - fix the wheel in the editor after a click selecting from the click to the cursor
 - fix resizing the window dropping the selection

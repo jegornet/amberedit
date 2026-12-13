@@ -459,8 +459,8 @@ Element bodyLine(const AppState::DisplayLine& source, theme::Color base, AppStat
         }
     }
 
-    // Whether the boxes are worth keeping at all: with no `urlhandler` named,
-    // a click on a link does nothing and there is nothing to test one against.
+    // Whether the boxes are worth keeping at all: with an empty `urlhandler` a
+    // click on a link does nothing and there is nothing to test one against.
     const bool following = !state.readUrlLinks.empty();
 
     // What the message's own color codes are drawn in. Ordinarily the palette
@@ -712,15 +712,25 @@ void askExport(AppState& state) {
     export_dialog::open(state);
 }
 
-/// The message on screen onto the clipboard `clipboard` names, exactly as the
-/// export writes it into a file: the `Area` row, the header block the reader
-/// draws, the rule, and the text — service lines only where the Kludges toggle
-/// shows them. A message pasted somewhere else has no title bar to say where it
-/// was read and who wrote it, which is what the header is there to say.
+/// `text` onto the clipboard `clipboard` names.
 ///
 /// AmberEdit's own clipboard is filled here and now, and the box saying so is
 /// asked for with it. Any other is the shell's to fill, a program or the
 /// terminal standing behind it, and the shell asks for the box once it has.
+void copyText(AppState& state, std::string text) {
+    if (state.config.clipboardInEffect() == config::ClipboardMode::Internal) {
+        state.clipboard = std::move(text);
+        state.copiedNotice = state.config.clipboardCopyIndicate;
+    } else {
+        state.clipboardCopyRequested = std::move(text);
+    }
+}
+
+/// The message on screen onto the clipboard, exactly as the export writes it
+/// into a file: the `Area` row, the header block the reader draws, the rule,
+/// and the text — service lines only where the Kludges toggle shows them. A
+/// message pasted somewhere else has no title bar to say where it was read and
+/// who wrote it, which is what the header is there to say.
 void copyToClipboard(AppState& state) {
     if (!state.readHeader || !state.readBody) return;
     std::string text;
@@ -732,12 +742,7 @@ void copyToClipboard(AppState& state) {
         text += line;
         first = false;
     }
-    if (state.config.clipboardInEffect() == config::ClipboardMode::Internal) {
-        state.clipboard = std::move(text);
-        state.copiedNotice = state.config.clipboardCopyIndicate;
-    } else {
-        state.clipboardCopyRequested = std::move(text);
-    }
+    copyText(state, std::move(text));
 }
 
 /// Where the message on screen was written from, as far as it says.
@@ -2267,9 +2272,10 @@ Element render(AppState& state) {
                  joins ? found.back().press : static_cast<uint32_t>(found.size()) + 1});
         }
     }
-    // Kept only where there is a program to open one with: with no `urlhandler`
-    // named a click on a link does nothing, and a frame that remembered where
-    // every address landed would be remembering it for nobody.
+    // Kept only where a click on one does something — a program to open it
+    // with, or `@copy`: with an empty `urlhandler` a click on a link does
+    // nothing, and a frame that remembered where every address landed would be
+    // remembering it for nobody.
     state.readUrlLinks.clear();
     if (!state.config.urlHandler.empty()) state.readUrlLinks = std::move(found);
 
@@ -2551,7 +2557,8 @@ bool handleEvent(AppState& state, const Event& event) {
     // pointer says which of the two was meant.
     if (reader_sidebar::wheeled(state, event)) return true;
     // A click on one of the thread markers goes to the message it names, and a
-    // click on a link in the text hands it to `urlhandler`. Both are tested
+    // click on a link in the text hands it to `urlhandler` — or copies it,
+    // under `@copy`. Both are tested
     // against where the last frame drew them.
     if (const auto click = leftClick(event)) {
         for (const auto& link : state.readThreadLinks) {
@@ -2564,8 +2571,8 @@ bool handleEvent(AppState& state, const Event& event) {
             goToMessage(state, number);
             return true;
         }
-        // Only ever filled where a handler is named, so this loop is what makes
-        // a click on a link do nothing when there is none — see render(). Not
+        // Only ever filled where `urlhandler` is not empty, so this loop is what
+        // makes a click on a link do nothing when it is — see render(). Not
         // while text is being selected: a click on an address there is the
         // cursor put on it, which is how an address is selected to be copied.
         for (size_t at = 0; !state.readSelect.on && at < state.readUrlLinks.size(); ++at) {
@@ -2575,6 +2582,10 @@ bool handleEvent(AppState& state, const Event& event) {
             // being read from.
             const std::string url = state.readUrlLinks[at].url;
             state.showClick(AppState::Pressed::UrlLink, state.readUrlLinks[at].press);
+            if (state.config.urlHandlerCopies()) {
+                copyText(state, url);
+                return true;
+            }
             // Run on the next frame rather than here, so that what the user
             // sees while the program has the terminal is the message they
             // clicked in — the same way the shell is asked for.

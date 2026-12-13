@@ -504,9 +504,9 @@ struct AppState {
     std::vector<ThreadLink> readThreadLinks;
 
     /// One link in the message text, and where it was last drawn. Filled in by
-    /// the reader's render() only where `urlhandler` names a program to open
-    /// one with: with no handler a click on a link does nothing, and there is
-    /// nothing for the frame to remember.
+    /// the reader's render() only where `urlhandler` is not empty — a program
+    /// to open one with, or `@copy`: with an empty one a click on a link does
+    /// nothing, and there is nothing for the frame to remember.
     struct UrlLink {
         std::string url;
         term::Box box;
@@ -521,6 +521,7 @@ struct AppState {
     std::vector<UrlLink> readUrlLinks;
 
     /// The link a click landed on, waiting for `urlhandler` to be run on it.
+    /// Never set under `@copy`, which copies the link on the click itself.
     /// The reader sets it and the shell clears it, having handed the terminal
     /// over and taken it back — the same way `shellRequested` above works, and
     /// for the same reason: a program wanting the screen cannot start while a

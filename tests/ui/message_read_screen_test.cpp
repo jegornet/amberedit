@@ -1725,7 +1725,7 @@ TEST_CASE("A link found by a search is still one link to click "
     CHECK(fixture.state.urlRequested == "http://ftn.example/x");
 }
 
-TEST_CASE("With no handler named a click on a link does nothing "
+TEST_CASE("With an empty handler a click on a link does nothing "
           "[messageread][urlhandler][squish]") {
     TempSquishBase base;
     AreaFixture fixture(base.path());
@@ -1743,6 +1743,43 @@ TEST_CASE("With no handler named a click on a link does nothing "
     CHECK(fixture.state.readUrlLinks.empty());
 
     static_cast<void>(message_read::handleEvent(fixture.state, press));
+    CHECK(fixture.state.urlRequested.empty());
+}
+
+TEST_CASE("Under @copy a click on a link copies it "
+          "[messageread][urlhandler][squish]") {
+    TempSquishBase base;
+    AreaFixture fixture(base.path());
+    fixture.config.urlHandler = {"@copy"};
+    fixture.config.clipboard = amberedit::config::ClipboardMode::Internal;
+    showBody(fixture, {"see http://ftn.example/x and http://ftn.example/y"});
+    drawFrame(fixture);
+
+    REQUIRE(fixture.state.readUrlLinks.size() == 2);
+    REQUIRE(message_read::handleEvent(fixture.state,
+                                      pressIn(fixture.state.readUrlLinks[1].box)));
+    CHECK(fixture.state.clipboard == "http://ftn.example/y");
+    CHECK(fixture.state.copiedNotice);
+    // Nothing is run: the terminal is never asked for.
+    CHECK(fixture.state.urlRequested.empty());
+}
+
+TEST_CASE("Under @copy a link goes to the clipboard the config names "
+          "[messageread][urlhandler][squish]") {
+    TempSquishBase base;
+    AreaFixture fixture(base.path());
+    fixture.config.urlHandler = {"@copy"};
+    fixture.config.clipboard = amberedit::config::ClipboardMode::Terminal;
+    showBody(fixture, {"see http://ftn.example/x"});
+    drawFrame(fixture);
+
+    REQUIRE(fixture.state.readUrlLinks.size() == 1);
+    REQUIRE(message_read::handleEvent(fixture.state,
+                                      pressIn(fixture.state.readUrlLinks[0].box)));
+    REQUIRE(fixture.state.clipboardCopyRequested.has_value());
+    CHECK(*fixture.state.clipboardCopyRequested == "http://ftn.example/x");
+    // The shell raises the box once the copy has gone through.
+    CHECK_FALSE(fixture.state.copiedNotice);
     CHECK(fixture.state.urlRequested.empty());
 }
 
