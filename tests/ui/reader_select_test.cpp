@@ -162,6 +162,50 @@ TEST_CASE("A line the window broke is copied as one line [messageread][select]")
               state.readLines[2].text);
 }
 
+TEST_CASE("A window resized under a selection keeps it [messageread][select]") {
+    Reader reader({"alpha beta gamma delta epsilon zeta eta theta iota kappa", "lambda mu"});
+    auto& state = reader.state;
+
+    reader.key(Event::Character('v'));
+    // From the "b" of beta to the "z" of zeta, on one row of a wide window.
+    for (int i = 0; i < 6; ++i) reader.key(Event::ArrowRight);
+    for (int i = 0; i < 29; ++i) reader.key(shifted(Event::Name::ArrowRight));
+    REQUIRE(state.readSelect.text.anchor);
+
+    // Narrower: the line is broken across rows, and the selection with it.
+    state.width = 20;
+    message_read::relayout(state);
+    REQUIRE(state.readLines[0].continues);
+    REQUIRE(state.readSelect.text.anchor);
+    CHECK(state.readSelect.text.row > 0);
+
+    // Wide again: back on the one row it was made on.
+    state.width = 80;
+    message_read::relayout(state);
+    CHECK(state.readSelect.text.row == 0);
+    CHECK(state.readSelect.text.col == 35);
+
+    reader.key(Event::Return);
+    CHECK(state.clipboard == "beta gamma delta epsilon zeta");
+}
+
+TEST_CASE("Space's anchor outlives a resize as well [messageread][select]") {
+    Reader reader({"alpha beta gamma delta epsilon zeta eta theta iota kappa"});
+    auto& state = reader.state;
+
+    reader.key(Event::Character('v'));
+    reader.key(Event::Character(' '));
+    REQUIRE(state.readSelect.anchored);
+    for (int i = 0; i < 5; ++i) reader.key(Event::ArrowRight);
+
+    state.width = 20;
+    message_read::relayout(state);
+    CHECK(state.readSelect.anchored);
+    reader.key(Event::ArrowRight);
+    reader.key(Event::Return);
+    CHECK(state.clipboard == "alpha ");
+}
+
 TEST_CASE("Up off the first row is the header, walked as the editor walks it "
           "[messageread][select]") {
     Reader reader({"text"});

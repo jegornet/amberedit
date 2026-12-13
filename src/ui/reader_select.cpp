@@ -540,6 +540,57 @@ bool pressNear(AppState& state, int x, int y) {
     return true;
 }
 
+/// Where each laid-out row begins in the message's own lines. A row the window
+/// broke is continued by the next one, and what the break took out — the
+/// `joiner` — still counts towards where that next row begins.
+std::vector<TextPoint> rowStartsOf(const std::vector<AppState::DisplayLine>& rows) {
+    std::vector<TextPoint> starts;
+    starts.reserve(rows.size());
+    TextPoint at;
+    for (const auto& row : rows) {
+        starts.push_back(at);
+        if (row.continues) {
+            at.col += row.text.size() + row.joiner.size();
+        } else {
+            ++at.row;
+            at.col = 0;
+        }
+    }
+    return starts;
+}
+
+/// A place in the rows as a place in the message's lines.
+TextPoint toLine(const std::vector<TextPoint>& starts, const TextPoint& point) {
+    const TextPoint& start = starts[static_cast<size_t>(point.row)];
+    return {start.row, start.col + point.col};
+}
+
+/// A place in the message's lines as a place in the rows of `text`: the last
+/// row of that line opening at or before it, and in that row as far along as
+/// it goes. A place inside what a break took out lands at the end of the row
+/// before it; one past the message, at the end of the last row.
+TextPoint toRow(const std::vector<TextPoint>& starts, const TextBuffer& text,
+                const TextPoint& place) {
+    if (starts.empty()) return {};
+    size_t row = 0;
+    while (row + 1 < starts.size() &&
+           (starts[row + 1].row < place.row ||
+            (starts[row + 1].row == place.row && starts[row + 1].col <= place.col))) {
+        ++row;
+    }
+    const TextPoint& start = starts[row];
+    const std::string& line = text.lines[row];
+    size_t col = start.row == place.row && place.col > start.col ? place.col - start.col : 0;
+    if (start.row < place.row) col = line.size();
+    col = std::min(col, line.size());
+    // Held to a character boundary, as everything the cursor stands on is.
+    while (col > 0 && col < line.size() &&
+           (static_cast<unsigned char>(line[col]) & 0xC0) == 0x80) {
+        --col;
+    }
+    return {static_cast<int>(row), col};
+}
+
 /// The mode as nothing has touched it. Where the fields and the rows stand is
 /// the last frame's and not the mode's, so it stays: a drag that turns the mode
 /// on reads its press against it before the mode has drawn a frame.
@@ -583,21 +634,66 @@ void sync(AppState& state) {
     auto& select = state.readSelect;
     if (!select.on) return;
     TextBuffer& text = select.text;
+
+    // The cursor, the anchor and a drag's ends, as places in the message's own
+    // lines rather than in the rows about to be replaced: a window resized under
+    // a selection is the same text broken in other places, and the selection is
+    // of the text.
+    const bool mapped = !select.rowStarts.empty() &&
+                        select.rowStarts.size() == text.lines.size();
+    const auto lineOf = [&](const TextPoint& point) -> std::optional<TextPoint> {
+        if (!mapped || point.row < 0 ||
+            static_cast<size_t>(point.row) >= select.rowStarts.size()) {
+            return std::nullopt;
+        }
+        return toLine(select.rowStarts, point);
+    };
+    const std::optional<TextPoint> cursor = lineOf({text.row, text.col});
+    const std::optional<TextPoint> anchor =
+        text.anchor ? lineOf(*text.anchor) : std::nullopt;
+    std::optional<HeldSelection<TextPoint>> held;
+    if (select.heldText) {
+        const auto from = lineOf(select.heldText->from);
+        const auto to = lineOf(select.heldText->to);
+        const auto pressed = lineOf(select.heldText->pressed);
+        if (from && to && pressed) held = {*from, *to, *pressed, select.heldText->moved};
+    }
+
     text.lines.clear();
     for (const auto& line : state.readLines) text.lines.push_back(line.text);
     // The buffer is written against one that always has a line, as the editor's
     // is: a message with no text in it still has a row the cursor stands on.
     if (text.lines.empty()) text.lines.emplace_back();
-    text.row = std::clamp(text.row, 0, lastRow(state));
-    text.col = std::min(text.col, text.line().size());
-    // Held to a character boundary: the row under it may not be the row it was
-    // counted against.
-    while (text.col > 0 && text.col < text.line().size() &&
-           (static_cast<unsigned char>(text.line()[text.col]) & 0xC0) == 0x80) {
-        --text.col;
+    select.rowStarts = rowStartsOf(state.readLines);
+    if (select.rowStarts.empty()) select.rowStarts.emplace_back();
+
+    const auto rowOf = [&](const TextPoint& place) {
+        return toRow(select.rowStarts, text, place);
+    };
+    if (cursor) {
+        const TextPoint at = rowOf(*cursor);
+        text.row = at.row;
+        text.col = at.col;
+    } else {
+        text.row = std::clamp(text.row, 0, lastRow(state));
+        text.col = std::min(text.col, text.line().size());
+        while (text.col > 0 && text.col < text.line().size() &&
+               (static_cast<unsigned char>(text.line()[text.col]) & 0xC0) == 0x80) {
+            --text.col;
+        }
     }
-    text.anchor.reset();
-    select.anchored = false;
+    if (anchor) {
+        text.anchor = rowOf(*anchor);
+    } else {
+        text.anchor.reset();
+        select.anchored = false;
+    }
+    if (held) {
+        select.heldText = HeldSelection<TextPoint>{rowOf(held->from), rowOf(held->to),
+                                                   rowOf(held->pressed), held->moved};
+    } else {
+        select.heldText.reset();
+    }
 }
 
 std::string fieldValue(const AppState& state, int field) {

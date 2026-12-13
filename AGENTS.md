@@ -2151,8 +2151,11 @@ hands it events.
 - **The cursor walks the rows as the reader laid them out.** `ReaderSelect::text`
   is a `TextBuffer` holding one line per `readLines` row, so the editor's motions
   (`moveLeft`, `moveWordRight`, …) are the ones used; ↑↓ go a row and keep the
-  column. `reader_select::sync()` refills it after every `relayout()` and drops
-  the anchor, whose ends were places in rows that are no longer there. The text
+  column. `reader_select::sync()` refills it after every `relayout()`, and
+  carries the cursor, the anchor and a drag's ends across through
+  `ReaderSelect::rowStarts` — where each row begins in the message's own lines,
+  which a window resized does not change: the selection is of the text, and the
+  rows are only where the window broke it. The text
   is not wrapped a column narrower for the cursor the way the editor's is: that
   would reflow every long paragraph the moment the mode was entered, and a
   cursor at the end of a row filling the window is drawn by scrolling that one
@@ -2199,9 +2202,8 @@ hands it events.
   Shift, and the word, page and Ctrl-Home/End keys carry the selection on rather
   than dropping it. Space again lifts it and leaves what it selected standing,
   for the next bare motion to drop. Tab out of the half it was put down in lifts
-  it — a selection is one field's or the text's — and so do a press of the
-  pointer, which puts an anchor of its own down, and `sync()`, which drops the
-  selection under it. Space is the screen's to answer and no layout's, which is
+  it — a selection is one field's or the text's — and so does a press of the
+  pointer, which puts an anchor of its own down. Space is the screen's to answer and no layout's, which is
   why it needs no command: inside the mode it has nothing else to do, the arrows
   being the cursor's and there being no page to turn.
 - **The hint bar is the mode's while it is on**: the arrows — with Shift, or bare

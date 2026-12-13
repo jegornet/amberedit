@@ -3,6 +3,7 @@
 ## Unreleased
 
 - fix editor delete-line button selecting part of the next line
+- fix resizing the window dropping the selection
 
 ## 0.11.3 — 2026-11-30
 

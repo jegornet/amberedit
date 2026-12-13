@@ -1348,6 +1348,12 @@ struct AppState {
         /// it — so that every motion the editor's buffer knows is the one used
         /// here. Its lines are never changed but by `reader_select::sync()`.
         TextBuffer text;
+        /// Where each row of `text` begins in the message's own lines: the
+        /// line, counted from the top of the body, and the byte of it the row
+        /// opens on. What carries the cursor and the anchor across a layout
+        /// made afresh — the rows are the window's and change with it, the
+        /// lines are the message's and do not.
+        std::vector<TextPoint> rowStarts;
         enum class Drag : uint8_t { None, Field, Text };
         Drag drag{Drag::None};
         /// The selection the drag under way was pressed inside of, if it was.
