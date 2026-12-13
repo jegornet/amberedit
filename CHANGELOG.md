@@ -4,6 +4,7 @@
 
 - fix editor delete-line button selecting part of the next line
 - fix resizing the window dropping the selection
+- a double click in the reader selects the word and turns the selection mode on, a triple one the line, where reader_drag_to_select is on
 
 ## 0.11.3 — 2026-11-30
 

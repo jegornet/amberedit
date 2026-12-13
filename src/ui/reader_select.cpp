@@ -820,6 +820,19 @@ bool arm(AppState& state, const Event& event) {
     }
     select.armed.reset();
     if (!state.readHeader || !onPane(state, mouse->x, mouse->y)) return false;
+    // The second press of a run on one cell is a double click, and needs no
+    // movement to say what it means: the mode goes on with the word under the
+    // pointer selected, and the third press of the run — answered by the mode
+    // itself — takes the line. The run is counted with the mode off too, the
+    // first press of it having been one; `start()` begins the mode afresh, so
+    // the run as it stood is handed back for `press()` to count this one into.
+    const ClickRun before = select.clicks;
+    if (countClick(select.clicks, mouse->x, mouse->y, state.monotonicMs()) >= 2) {
+        start(state);
+        select.clicks = before;
+        if (press(state, *mouse)) return true;
+        stop(state);
+    }
     select.armed = AppState::ReaderSelect::Armed{mouse->x, mouse->y};
     return true;
 }

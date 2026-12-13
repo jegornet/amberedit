@@ -732,6 +732,83 @@ TEST_CASE("reader_drag_to_select: a drag across the text turns the mode on and s
     CHECK(state.readSelect.on);
 }
 
+TEST_CASE("reader_drag_to_select: a double click selects the word and turns the mode on, "
+          "a triple one the line [messageread][select][mouse][config]") {
+    Reader reader({"alpha beta gamma delta epsilon zeta eta theta iota kappa", "next"});
+    auto& state = reader.state;
+    reader.fixture.config.readerDragToSelect = amberedit::config::Visibility::On;
+    // A window this narrow has the side taps by default, and the press below
+    // stands where the left one is.
+    reader.fixture.config.readerSideTaps = amberedit::config::Visibility::Off;
+    state.width = 20;
+    state.readLayoutWidth = 0;
+    message_read::relayout(state);
+    reader.draw();
+    amberedit::ui::Millis now = 1000;
+    state.monotonicMs = [&now] { return now; };
+    const auto second = state.readSelect.textRows[1].box;
+    const auto click = [&](const term::Box& box, int dx) {
+        reader.key(pointerAt(box.x_min + dx, box.y_min, term::MouseEvent::Motion::Pressed));
+        reader.key(pointerAt(box.x_min + dx, box.y_min, term::MouseEvent::Motion::Released));
+        now += 150;
+    };
+
+    // One click is nothing yet.
+    click(second, 1);
+    CHECK_FALSE(state.readSelect.on);
+    // The second: the word under the pointer, the mode on.
+    const std::string row = state.readLines[1].text;
+    click(second, 1);
+    REQUIRE(state.readSelect.on);
+    CHECK(reader_select::selectedText(state) == row.substr(0, row.find(' ')));
+    // The third: the whole line the message wrote, every row of it.
+    click(second, 1);
+    CHECK(reader_select::selectedText(state) ==
+          "alpha beta gamma delta epsilon zeta eta theta iota kappa");
+    CHECK(state.readSelect.on);
+
+    // In a header field: the word, then the field. Wide enough for the name to
+    // be drawn.
+    reader.key(Event::Escape);
+    now += 1000;
+    state.width = 80;
+    reader.draw();
+    const auto from = state.readSelect.fieldSpots[compose::kFromName].box;
+    const std::string name = state.readHeader->from;
+    click(from, 1);
+    click(from, 1);
+    REQUIRE(state.readSelect.on);
+    CHECK(state.readSelect.inHeader);
+    CHECK(reader_select::selectedText(state) == name.substr(0, name.find(' ')));
+    click(from, 1);
+    CHECK(reader_select::selectedText(state) == name);
+
+    // Two clicks slower than a double click are two clicks.
+    reader.key(Event::Escape);
+    now += 1000;
+    click(second, 1);
+    now += 1000;
+    click(second, 1);
+    CHECK_FALSE(state.readSelect.on);
+}
+
+TEST_CASE("reader_drag_to_select off: a double click does nothing "
+          "[messageread][select][mouse][config]") {
+    Reader reader({"alpha beta"});
+    auto& state = reader.state;
+    reader.fixture.config.readerDragToSelect = amberedit::config::Visibility::Off;
+    reader.draw();
+    amberedit::ui::Millis now = 1000;
+    state.monotonicMs = [&now] { return now; };
+    const auto first = state.readSelect.textRows[0].box;
+    for (int i = 0; i < 2; ++i) {
+        reader.key(pointerAt(first.x_min + 1, first.y_min, term::MouseEvent::Motion::Pressed));
+        reader.key(pointerAt(first.x_min + 1, first.y_min, term::MouseEvent::Motion::Released));
+        now += 150;
+    }
+    CHECK_FALSE(state.readSelect.on);
+}
+
 TEST_CASE("reader_drag_to_select: a drag may begin on a header field "
           "[messageread][select][mouse][config]") {
     Reader reader({"text"});

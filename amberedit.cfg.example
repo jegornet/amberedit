@@ -1240,7 +1240,8 @@ reader_side_tap_width 6
 # move — from wherever on the reader the drag begins, the selection starting at
 # the nearest text or header field. A click outside the text and the header
 # fields — an empty line and the blank under the end of the message included —
-# turns the mode off again.
+# turns the mode off again. A double click there turns the mode on with the word
+# selected, a triple one with the line or the whole header field.
 # Optional; "when_wide" by default, the same four values as back_button. A press
 # on a link, a thread marker or a side strip does what it always does.
 reader_drag_to_select when_wide

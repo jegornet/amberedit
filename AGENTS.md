@@ -2223,7 +2223,12 @@ hands it events.
   nearest the press, level with it the row it stood on, under the end of the
   message the end of its last line — since a hand that starts a little wide of
   the first word means that word. A release before any movement is the click it was and leaves
-  nothing. **What the press is read against is the last frame**, which is why
+  nothing. **A double click begins it too, and needs no movement**: `arm()`
+  counts the presses into `ReaderSelect::clicks` with the mode off, and the
+  second of a run on one cell calls `start()` and `press()` at once — the run
+  handed back across the reset `start()` makes — so the word is selected as it
+  is in the mode, and the third press, the mode's own, takes the line. A double
+  click on nothing a selection could begin at leaves the mode off. **What the press is read against is the last frame**, which is why
   `render()` reflects the rows and the fields outside the mode wherever the
   setting is shown and why `reset()` keeps `fieldSpots` and `textRows` across
   it: the mode has drawn no frame of its own yet when the press is turned into a
