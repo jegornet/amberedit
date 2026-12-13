@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.11.4 — 2026-12-14
 
 - add urlhandler @copy: a click on a link copies it to the clipboard; the default where urlhandler is not set
 - fix editor delete-line button selecting part of the next line

@@ -11,7 +11,7 @@
 %bcond_without check
 
 Name:           amberedit
-Version:        0.11.3
+Version:        0.11.4
 Release:        1%{?dist}
 Summary:        FidoNet mail editor
 
@@ -107,6 +107,14 @@ squish.cfg. Supports both UTF-8 and legacy encodings such as CP866 or CP437.
 %{_datadir}/%{name}/themes
 
 %changelog
+* Mon Dec 14 2026 Yegor Gluhov <git@jegor.net> - 0.11.4-1
+- add urlhandler @copy: a click on a link copies it to the clipboard; the default where urlhandler is not set
+- fix editor delete-line button selecting part of the next line
+- fix the wheel in the editor after a click selecting from the click to the cursor
+- fix resizing the window dropping the selection
+- a double click in the reader selects the word and turns the selection mode on, a triple one the line, where reader_drag_to_select is on
+- a forward always carries the forwarded message's tagline, tearline and origin, whatever quote_footer says and whether or not the kludges are shown
+
 * Mon Nov 30 2026 Yegor Gluhov <git@jegor.net> - 0.11.3-1
 - add terminal_cursor: the terminal's own cursor marks where the typing goes, in the editor, the dialogs and the quick searches, rather than an inverted cell; off by default
 - the area list's quick search stands under the Area heading where the area column comes first, rather than jumping a column left
