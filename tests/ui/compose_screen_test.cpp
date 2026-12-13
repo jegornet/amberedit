@@ -2488,6 +2488,37 @@ TEST_CASE(
     CHECK(state.edit.row == std::min(9, rows - 1));
 }
 
+TEST_CASE(
+    "The wheel after a click in the text selects nothing [compose][mouse][selection]") {
+    ComposeFixture fixture(AreaKind::Echo, "2:5020/1");
+    auto& state = fixture.state;
+    compose::startNew(state);
+    fixture.walkToText();
+
+    const int rows = compose::editorRows(state);
+    fillText(state, rows * 3);
+    for (int i = 0; i < rows; ++i) compose::handleEvent(state, wheel(true));
+
+    // The cursor put on the bottom row by the pointer — a press and a release
+    // with nothing dragged — and the message then scrolled back to its top,
+    // which carries the cursor up past where the click left it.
+    screenRowsOf(state);
+    const auto row = state.composeTextRows[static_cast<size_t>(rows - 1)].box;
+    compose::handleEvent(state, clickAt(row.x_min + 2, row.y_min));
+    term::MouseEvent release;
+    release.button = term::MouseEvent::Button::Left;
+    release.motion = term::MouseEvent::Motion::Released;
+    release.x = row.x_min + 2;
+    release.y = row.y_min;
+    compose::handleEvent(state, Event::Mouse(release));
+    const int clicked = state.edit.row;
+
+    for (int i = 0; i < rows * 3; ++i) compose::handleEvent(state, wheel(false));
+    REQUIRE(state.editScroll == 0);
+    REQUIRE(state.edit.row < clicked);
+    CHECK_FALSE(state.composeHasSelection());
+}
+
 TEST_CASE("The wheel stops at the ends of the message [compose][mouse]") {
     ComposeFixture fixture(AreaKind::Echo, "2:5020/1");
     auto& state = fixture.state;

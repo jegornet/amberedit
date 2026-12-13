@@ -2779,6 +2779,18 @@ bool dispatch(AppState& state, const Event& event) {
             dragTo(state, mouse->x, mouse->y);
             if (mouse->motion == MouseEvent::Motion::Released) {
                 state.composeDrag = AppState::ComposeDrag::None;
+                // A click never dragged leaves its anchor on the cursor, and
+                // it goes with the release: kept, the next thing to carry the
+                // cursor off without dropping it — the wheel, which drags it
+                // onto the rows still showing — would select from the click.
+                if (state.edit.anchor && *state.edit.anchor == state.edit.cursor()) {
+                    state.edit.anchor.reset();
+                }
+                if (state.composeFieldAnchor &&
+                    state.composeFieldAnchor->field == state.composeField &&
+                    state.composeFieldAnchor->at == state.composeCursor) {
+                    state.composeFieldAnchor.reset();
+                }
                 // What the drag selected goes to the clipboard as the button is
                 // let go, where `clipboard_copy_on_select` asks — once, at the
                 // end, rather than as the pointer travels. A click that was

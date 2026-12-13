@@ -3,6 +3,7 @@
 ## Unreleased
 
 - fix editor delete-line button selecting part of the next line
+- fix the wheel in the editor after a click selecting from the click to the cursor
 - fix resizing the window dropping the selection
 - a double click in the reader selects the word and turns the selection mode on, a triple one the line, where reader_drag_to_select is on
 - a forward always carries the forwarded message's tagline, tearline and origin, whatever quote_footer says and whether or not the kludges are shown
