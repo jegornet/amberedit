@@ -2150,6 +2150,9 @@ struct AppConfig {
     /// them whatever the reader is showing, for an echo where the origins are
     /// half of what is being talked about; `off` never does.
     ///
+    /// A reply alone asks it: a forward passes the message on whole and
+    /// carries its footer whatever this says.
+    ///
     /// It says nothing about the footer the answer is closed with: that is
     /// written by closeMessage() either way, and a carried tearline is a quoted
     /// line of text rather than a second marker — a quote prefix in front of

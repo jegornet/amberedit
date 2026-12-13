@@ -1330,12 +1330,33 @@ TEST_CASE(
     CHECK(forwarded.lines[7] == kTearline);
     CHECK(forwarded.lines[8] == kOrigin);
 
-    // With the kludges off, which is how the reader stands by default, only the
-    // text is carried either way.
+    // With the kludges off, which is how the reader stands by default, the
+    // kludges stay behind — but the footer goes with the message all the same:
+    // a forward passes it on whole, whatever `quote_footer` says.
     request.kludgesShown = false;
     const auto plain = startingText(request);
-    REQUIRE(plain.lines.size() == 4);
+    REQUIRE(plain.lines.size() == 6);
     CHECK(plain.lines[1] == "hello there");
+    CHECK(plain.lines[2] == "-+- GoldED");
+    CHECK(plain.lines[3] == " + Origin: somewhere (192:168/3.1)");
+    CHECK(plain.lines[4] == kTearline);
+    CHECK(plain.lines[5] == kOrigin);
+
+    AppConfig neverCfg = cfg;
+    neverCfg.quoteFooter = amberedit::config::QuoteFooter::Off;
+    BuildRequest neverRequest{neverCfg, area,    fields,     &original,
+                              &body,    nullptr, 0x68A1B2C3, 180};
+    const auto never = startingText(neverRequest);
+    REQUIRE(never.lines.size() == 6);
+    CHECK(never.lines[2] == "-+- GoldED");
+    CHECK(never.lines[3] == " + Origin: somewhere (192:168/3.1)");
+
+    // A reply under the same setting quotes the text alone.
+    fields.forward = false;
+    request.fields = fields;
+    const auto quoted = startingText(request);
+    REQUIRE(quoted.lines.size() == 4);
+    CHECK(quoted.lines[1] == " VP> hello there");
 }
 
 TEST_CASE(

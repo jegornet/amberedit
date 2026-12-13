@@ -1001,10 +1001,13 @@ Rules that hold the design together:
   showing, `off` never does. It says nothing about the answer's own footer, which
   `closeMessage()` writes either way: a carried tearline goes in as
   text, and a quote prefix in front of `--- ` is no longer a marker anything
-  downstream reads. A forward, which carries the message whole, is decided by
-  the same setting — and there the pair is spoiled to `-+-`/` + Origin:` on the
-  way out, being a tearline standing in the middle of a message. It is per area,
-  as `quote_string` and `quote_margin` are.
+  downstream reads. **A forward carries the footer whatever the setting says**:
+  it passes the message on whole, and the origin is where the message came from
+  — a reply quotes words to answer them, a forward hands over the message. There
+  the pair is spoiled to `-+-`/` + Origin:` as it is put in where `@message`
+  stands, not left for `closeMessage()`: a template writing nothing under
+  `@message` would end the forward on the carried pair, and it would be kept as
+  the forward's own. It is per area, as `quote_string` and `quote_margin` are.
 - **No line of the footer AmberEdit writes runs past 79 characters.**
   `kFooterLineChars` in `app/message_builder.cpp`, and the lines are built there
   and nowhere else: `tearlineFrom()`, `taglineFrom()` and `originLine()` cut the

@@ -1559,7 +1559,8 @@ quote_unwrap off
 
 # Whether the footer closing the message being answered — its tagline, its
 # tearline and its origin — is quoted along with the text. Optional;
-# with_kludges by default; may be set per area in a group block.
+# with_kludges by default; may be set per area in a group block. A reply only:
+# a forward always carries the footer.
 #
 #   on             quoted whatever the reader is showing
 #   with_kludges   quoted where the reader is showing the kludges ("k")

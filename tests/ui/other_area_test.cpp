@@ -909,8 +909,24 @@ TEST_CASE(
     const uint32_t reading = state.readHeader->number;
     const std::string subject = state.readHeader->subject;
     const std::string author = state.readHeader->from;
-    const std::vector<std::string> passedOn = visibleLines(state);
+    // What a forward passes on: the text and the footer under it, which goes
+    // with the message whatever `quote_footer` says — spoiled, so that it does
+    // not close the forward.
+    std::vector<std::string> passedOn;
+    bool carriesFooter = false;
+    for (const auto& line : state.readBody->lines) {
+        if (line.kludge) continue;
+        if (amberedit::domain::isTearline(line.text)) {
+            passedOn.push_back("-+-" + line.text.substr(3));
+            carriesFooter = true;
+        } else if (amberedit::domain::isOriginLine(line.text)) {
+            passedOn.push_back(" + Origin:" + line.text.substr(10));
+        } else {
+            passedOn.push_back(line.text);
+        }
+    }
     REQUIRE_FALSE(passedOn.empty());
+    REQUIRE(carriesFooter);
 
     fixture.askForward(Mode::Forward);
     REQUIRE(state.areaPicker);

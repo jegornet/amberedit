@@ -126,6 +126,19 @@ std::string originLine(const std::string& text, const std::string& address) {
     return marker + cutToChars(text, room) + closing;
 }
 
+/// Breaks the markers of every tearline and origin line in `lines`, the
+/// conventional way: nothing downstream reads them as the lines closing a
+/// message, and they stay readable to a person.
+void spoilFooterLines(std::vector<std::string>& lines) {
+    for (auto& line : lines) {
+        if (domain::isTearline(line)) {
+            line = "-+-" + line.substr(3);
+        } else if (domain::isOriginLine(line)) {
+            line = " + Origin:" + line.substr(std::string_view(" * Origin:").size());
+        }
+    }
+}
+
 bool isBlank(std::string_view line) {
     return line.find_first_not_of(" \t") == std::string_view::npos;
 }
@@ -184,16 +197,7 @@ std::vector<std::string> closeMessage(std::vector<std::string> lines,
         return lines;
     }
 
-    // The conventional way to spoil one: the markers are broken so that
-    // nothing downstream reads them as control lines, and they stay readable
-    // to a person.
-    for (auto& line : lines) {
-        if (domain::isTearline(line)) {
-            line = "-+-" + line.substr(3);
-        } else if (domain::isOriginLine(line)) {
-            line = " + Origin:" + line.substr(std::string_view(" * Origin:").size());
-        }
-    }
+    spoilFooterLines(lines);
     // And the blank lines go back, in the order they stood in: with the block
     // written under them they are not padding but the gap between the message
     // and the signature — the empty line a template leaves after its sign-off,
@@ -228,9 +232,8 @@ size_t closingLines(const std::vector<std::string>& lines, bool footer) {
 /// reader's `k`, so the quote and the forward carry what was on screen.
 ///
 /// The footer closing it — its tagline, its tearline and its origin, the lines
-/// markFooter() flagged — is `quote_footer`'s business: it is the block that
-/// signs somebody else's message, carried where the reader is showing the
-/// kludges unless the config says otherwise. The message being written closes
+/// markFooter() flagged — is carried where `footer` says: `quote_footer` for a
+/// reply, and always for a forward. The message being written closes
 /// with a footer of its own regardless — a carried tearline goes in as a line
 /// of text, and under a quote prefix it is no longer a marker anything
 /// downstream reads.
@@ -411,11 +414,15 @@ TemplateContext contextFor(const BuildRequest& request) {
     }
     if (request.originalBody != nullptr) {
         context.omsgid = msgidOf(*request.originalBody);
+        // A forward passes the message on whole, so its footer goes with it
+        // whatever `quote_footer` says: the origin is where the message came
+        // from, and that is half of what somebody reading a forward wants.
         const std::vector<std::string> carried =
             request.quoteOnly != nullptr && !context.isForward
                 ? *request.quoteOnly
                 : quotableLines(*request.originalBody, request.kludgesShown,
-                                request.config.quoteFooter);
+                                context.isForward ? config::QuoteFooter::On
+                                                  : request.config.quoteFooter);
         // One or the other, never both: a forward puts the message in whole
         // where @message stands, and a reply quotes it where @quote does. Both
         // tokens are unconditional inserts in the template GoldED ships, so
@@ -426,6 +433,11 @@ TemplateContext contextFor(const BuildRequest& request) {
             // copies its author asked for and this writer did not.
             context.message = carried;
             disarmCopyCommands(context.message);
+            // And its footer spoiled on the way in, not left for
+            // closeMessage(): a forward whose template writes nothing under
+            // @message ends on the carried pair, which would read there as the
+            // forward's own closing block and be kept in place of ours.
+            spoilFooterLines(context.message);
         } else {
             context.quote =
                 quoteLines(carried, context.oname, request.config.quoteString,
