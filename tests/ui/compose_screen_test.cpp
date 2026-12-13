@@ -2911,6 +2911,38 @@ TEST_CASE(
 }
 
 TEST_CASE(
+    "The delete-line button after a click at the end of the line selects nothing "
+    "[compose][delete_line][mouse]") {
+    ComposeFixture fixture(AreaKind::Echo, "2:5020/1");
+    fixture.config.composeDeleteLineButton = amberedit::config::Visibility::On;
+    auto& state = fixture.state;
+    compose::startNew(state);
+    fixture.walkToText();
+    fillText(state, 4);
+
+    // The cursor put at the end of a line by the pointer, which leaves an
+    // anchor under it — a press and a release with nothing dragged.
+    screenRowsOf(state);
+    const auto row = state.composeTextRows[1].box;
+    compose::handleEvent(state, clickAt(row.x_max - 4, row.y_min));
+    term::MouseEvent release;
+    release.button = term::MouseEvent::Button::Left;
+    release.motion = term::MouseEvent::Motion::Released;
+    release.x = row.x_max - 4;
+    release.y = row.y_min;
+    compose::handleEvent(state, Event::Mouse(release));
+    REQUIRE(state.edit.row == 1);
+    REQUIRE(state.edit.col > 0);
+
+    screenRowsOf(state);
+    const term::Box cross = state.composeDeleteLine.label;
+    REQUIRE_FALSE(cross.IsEmpty());
+    compose::handleEvent(state, clickAt(cross.x_min, cross.y_min));
+    CHECK_FALSE(textHas(state, "line 1"));
+    CHECK_FALSE(state.composeHasSelection());
+}
+
+TEST_CASE(
     "The delete-line button off costs the text nothing "
     "[compose][delete_line]") {
     ComposeFixture fixture(AreaKind::Echo, "2:5020/1");

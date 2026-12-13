@@ -2815,10 +2815,14 @@ bool dispatch(AppState& state, const Event& event) {
     // click in the text is: it is drawn in columns the text was laid out
     // without, so a click on it is never one the message could answer. Only the
     // press acts, as everywhere else — the release would arrive with the line
-    // already gone and land on whatever had moved up into its place.
+    // already gone and land on whatever had moved up into its place. The
+    // anchor goes with the line, as it does under Ctrl-Y: the click that put
+    // the cursor on the line left one beside it, and kept it would select
+    // from the start of the line moved up into its place.
     if (const auto click = leftClick(event);
         click && state.composeDeleteLine.contains(click->x, click->y)) {
         state.showClick(AppState::Pressed::DeleteLine);
+        state.edit.anchor.reset();
         deleteLine(state.edit);
         scrollToCursor(state);
         return true;

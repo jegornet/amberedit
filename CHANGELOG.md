@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- fix editor delete-line button selecting part of the next line
+
 ## 0.11.3 — 2026-11-30
 
 - add terminal_cursor: the terminal's own cursor marks where the typing goes, in the editor, the dialogs and the quick searches, rather than an inverted cell; off by default
