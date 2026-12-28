@@ -2566,10 +2566,14 @@ decides what an occurrence is.
   is one answer to "what is a twit value" and not two. A `twit` line is an address exactly when
   it holds a ':' and parses as a `domain::AddressPattern`; everything else is a
   name glob, so a bare `*` is the name it was written as and not "every address
-  there is". Both globs go through `text::globMatches()`, which is also what
-  `AreaTagPattern` matches a `member` line with and what a `nodelist` or
-  `echolist` line holding a `*` is matched against a directory with: one matcher,
-  so a `*` means the same thing wherever the config holds one. They are read off
+  there is". **Both globs are matched in the message's own charset**, through
+  `encoding::globMatchesIn()` with `MessageHeader::charset`: folded exactly as
+  [Finding a message](#finding-a-message) folds — case over code points, and
+  under CP866 the Latin H, p and y read as Н, р and у — so a subject typed half
+  in each layout is still the subject the line names, and `?` is one character
+  rather than one byte. The `*` and `?` mean what `text::globMatches()` makes of
+  them for an echotag or a filename; only the folding differs, since those have
+  no charset to ask and a Latin letter in them is that letter. They are read off
   `AppState::areaConfig`, a group's lines *adding* to the file's.
 - `twit_mode` is where the five answers part company, and only two touch anything
   outside the reader:

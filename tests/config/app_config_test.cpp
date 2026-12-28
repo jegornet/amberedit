@@ -3695,6 +3695,24 @@ TEST_CASE(
     CHECK(subjects.isTwit(letter("Petr Petrov", "All", "Everything on SALE")));
 }
 
+TEST_CASE("A twit is matched in the charset the message was written in [app_config]") {
+    // A CP866 message may spell р with the Latin p, and a subject spelt half in
+    // each layout is the subject the line was written about.
+    const auto cfg = with("twit_subj \"*в истории Фидо\"\ntwit \"Иван Петров\"\n");
+    auto subject = letter("Petr Petrov", "All", "28 декабpя в истоpии Фидо");
+    subject.charset = "CP866";
+    CHECK(cfg.isTwit(subject));
+    auto name = letter("Иван Петpов", "All", "x");
+    name.charset = "CP866";
+    CHECK(cfg.isTwit(name));
+
+    // Elsewhere the Latin p is a letter of its own.
+    subject.charset = "KOI8-R";
+    CHECK_FALSE(cfg.isTwit(subject));
+    // And Cyrillic case is folded whatever the charset.
+    CHECK(cfg.isTwit(letter("ИВАН ПЕТРОВ", "All", "x")));
+}
+
 TEST_CASE("Any one twit line is enough to make a message one [app_config]") {
     // The lines are a list of things not worth reading, not a description of
     // one thing: a message matching any of them is a twit.

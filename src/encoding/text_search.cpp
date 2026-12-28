@@ -180,4 +180,63 @@ std::vector<TextMatch> TextSearch::search(std::string_view text, bool firstOnly)
     return found;
 }
 
+namespace {
+
+/// The pattern's own two wildcards, as units no character folds to: `kRawByte`
+/// marks at most the low byte, so these stand above every unit text becomes.
+constexpr char32_t kAnyRun = 0xFFFFFFF0U;
+constexpr char32_t kAnyOne = 0xFFFFFFF1U;
+
+/// `text` folded down to one unit per character, as a search folds it.
+std::vector<char32_t> foldedUnits(std::string_view text, bool quirks) {
+    std::vector<char32_t> units;
+    units.reserve(text.size());
+    for (size_t at = 0; at < text.size();) {
+        const char32_t code = loweredCodePoint(nextChar(text, at));
+        units.push_back(quirks ? quirked(code) : code);
+    }
+    return units;
+}
+
+}  // namespace
+
+bool globMatchesIn(std::string_view pattern, std::string_view text,
+                   std::string_view charset) {
+    const bool quirks = isCp866(charset);
+    std::vector<char32_t> wanted = foldedUnits(pattern, quirks);
+    // Only the pattern's `*` and `?` are wildcards; neither folds to anything
+    // else, so they are found again after the folding.
+    for (char32_t& unit : wanted) {
+        if (unit == U'*') unit = kAnyRun;
+        if (unit == U'?') unit = kAnyOne;
+    }
+    const std::vector<char32_t> units = foldedUnits(text, quirks);
+
+    // The walk `text::globMatches` makes, over units rather than bytes: one
+    // backtrack point, the last star and how much of the text it had taken.
+    constexpr size_t kNone = static_cast<size_t>(-1);
+    size_t p = 0;
+    size_t t = 0;
+    size_t star = kNone;
+    size_t textAtStar = 0;
+    while (t < units.size()) {
+        if (p < wanted.size() && wanted[p] == kAnyRun) {
+            star = p++;
+            textAtStar = t;
+        } else if (p < wanted.size() && (wanted[p] == kAnyOne || wanted[p] == units[t])) {
+            ++p;
+            ++t;
+        } else if (star != kNone) {
+            p = star + 1;
+            t = ++textAtStar;
+        } else {
+            return false;
+        }
+    }
+    for (size_t i = p; i < wanted.size(); ++i) {
+        if (wanted[i] != kAnyRun) return false;
+    }
+    return true;
+}
+
 }  // namespace amberedit::encoding

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- twit and twit_subj ignore Cyrillic case and the CP866 look-alikes (H/Н, p/р, y/у), as find does
+
 ## 0.11.4 — 2026-12-14
 
 - add urlhandler @copy: a click on a link copies it to the clipboard; the default where urlhandler is not set

@@ -1613,8 +1613,9 @@ origin "Somewhere in the world"
 # A "twit" line names either a name or an FTN address, and which of the two it is
 # is settled by whether it parses as an address holding a zone. A NAME is matched
 # whole, with "*" for any run of characters and "?" for exactly one, case folded
-# for ASCII — so a rule to be found *inside* a name says so with stars of its
-# own. An ADDRESS is the pattern the akamatch lines are written in. A message
+# for Latin and Cyrillic — so a rule to be found *inside* a name says so with
+# stars of its own. In a CP866 message the Latin H, p and y match Cyrillic Н, р
+# and у. An ADDRESS is the pattern the akamatch lines are written in. A message
 # carrying no address — which is every echomail message in a JAM base, the format
 # keeping none there — is not covered by a rule about addresses. "twit_subj" is
 # the same kind of glob over the subject line.

@@ -83,9 +83,9 @@ inline bool iequals(std::string_view a, std::string_view b) {
 ///
 /// Anchored at both ends, so a pattern that is to be found *inside* something
 /// says so with stars of its own: `Ivanov` is that name and `*Ivanov*` is every
-/// name holding it. The one matcher behind `AreaTagPattern` and the `twit`
-/// lines both, which is what keeps a glob meaning the same thing wherever the
-/// config holds one.
+/// name holding it. The matcher behind `AreaTagPattern` and the file globs; the
+/// `twit` lines, being matched against a message's words, go through
+/// `encoding::globMatchesIn`, which reads `*` and `?` the same way.
 [[nodiscard]] inline bool globMatches(std::string_view pattern, std::string_view text) {
     // The two-pointer glob with a single backtrack point: where a `*` was last
     // seen and how much of the text it had swallowed by then. Backtracking that

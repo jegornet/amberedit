@@ -24,6 +24,7 @@
 #include "domain/message.hpp"
 #include "encoding/charset_detector.hpp"
 #include "encoding/iconv_recoder.hpp"
+#include "encoding/text_search.hpp"
 #include "i18n/i18n.hpp"
 
 namespace amberedit::config {
@@ -3249,13 +3250,14 @@ tl::expected<AppConfig, ErrorPtr> fromEntries(const std::vector<CfgEntry>& entri
 
 }  // namespace
 
-bool TwitRule::matches(std::string_view who, const domain::FtnAddress& addr) const {
+bool TwitRule::matches(std::string_view who, const domain::FtnAddress& addr,
+                       std::string_view charset) const {
     // A pattern over addresses says nothing about a message that carries none —
     // which is every echomail message in a JAM base, the format keeping no
     // address subfields there. Matching the zeroes such a message hands back
     // would make `twit 2:*` an area nobody could read.
     if (address) return addr.isValid() && address->matches(addr);
-    return text::globMatches(name, who);
+    return encoding::globMatchesIn(name, who, charset);
 }
 
 const ListFile* AppConfig::listFor(const std::string& name) const {
@@ -3290,13 +3292,13 @@ std::string AppConfig::taglineText() const {
 
 bool AppConfig::isTwit(const domain::MessageHeader& header) const {
     for (const std::string& pattern : twitSubjects) {
-        if (text::globMatches(pattern, header.subject)) return true;
+        if (encoding::globMatchesIn(pattern, header.subject, header.charset)) return true;
     }
     for (const TwitRule& rule : twits) {
-        if (rule.matches(header.from, header.origAddr)) return true;
+        if (rule.matches(header.from, header.origAddr, header.charset)) return true;
         // The other end of the message, where `twit_to` asks for it: an answer
         // to somebody one does not read quotes the whole of what they said.
-        if (twitTo && rule.matches(header.to, header.destAddr)) return true;
+        if (twitTo && rule.matches(header.to, header.destAddr, header.charset)) return true;
     }
     return false;
 }

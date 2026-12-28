@@ -54,6 +54,21 @@ struct TextMatch {
 /// spell the word wrong.
 [[nodiscard]] char32_t loweredCodePoint(char32_t code);
 
+/// Whether the whole of `text` is what the glob `pattern` describes, the two
+/// folded exactly as `TextSearch` folds them under `charset`: case for the
+/// alphabets above, and under CP866 the Latin H, p and y read as Н, р and у.
+/// `*` is any run of characters, the empty one included, and `?` exactly one
+/// character — a character and not a byte, a Cyrillic letter being two of
+/// those in UTF-8.
+///
+/// It is what a `twit` name and a `twit_subj` are matched with: the text is a
+/// message's own words, and a subject spelt half in each layout is the same
+/// subject to whoever reads it. `text::globMatches` stays the matcher for what
+/// the config names that is no message — an echotag, a filename — where there
+/// is no charset to ask and a Latin letter is that letter.
+[[nodiscard]] bool globMatchesIn(std::string_view pattern, std::string_view text,
+                                 std::string_view charset);
+
 class TextSearch {
 public:
     TextSearch() = default;

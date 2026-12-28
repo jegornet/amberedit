@@ -241,17 +241,18 @@ enum class QuoteFooter {
 /// wildcards — an address's `*` stands for a component and a name's for any run
 /// of characters — because they are patterns over two different things.
 struct TwitRule {
-    /// The name glob, `text::globMatches` matching it whole. Empty exactly when
-    /// the line named an address.
+    /// The name glob, `encoding::globMatchesIn` matching it whole. Empty exactly
+    /// when the line named an address.
     std::string name;
     /// The address pattern, where the line named one.
     std::optional<domain::AddressPattern> address;
 
     /// Whether the rule covers this end of a message: the name written there
     /// and the address beside it, either of which may be all the message
-    /// carries.
-    [[nodiscard]] bool matches(std::string_view who,
-                               const domain::FtnAddress& addr) const;
+    /// carries. `charset` is the one the message was decoded out of, which is
+    /// what says how the name is folded.
+    [[nodiscard]] bool matches(std::string_view who, const domain::FtnAddress& addr,
+                               std::string_view charset) const;
 };
 
 /// What one letter of `arealist_sort` sorts the area list by.

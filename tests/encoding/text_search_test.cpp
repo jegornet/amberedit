@@ -110,3 +110,27 @@ TEST_CASE("Bytes that are no UTF-8 stand for themselves [text_search]") {
                                     "\xFF")));
     CHECK_FALSE(TextSearch(std::string("\xFE"), "CP437").contains(std::string("\xFF")));
 }
+
+TEST_CASE("A glob over a message's words folds as a search does [text_search]") {
+    using amberedit::encoding::globMatchesIn;
+    // Whole, with stars where the words are to be found inside something.
+    CHECK(globMatchesIn("*for sale*", "Everything FOR SALE today", "CP437"));
+    CHECK_FALSE(globMatchesIn("for sale", "Everything for sale", "CP437"));
+    // Case is folded for Cyrillic as well, which no byte-wise fold could do.
+    CHECK(globMatchesIn("*в истории фидо", "28 декабря В ИСТОРИИ ФИДО", "CP866"));
+    // `?` is one character, and a Cyrillic one is two bytes of UTF-8.
+    CHECK(globMatchesIn("Ф?до", "Фидо", "KOI8-R"));
+    CHECK_FALSE(globMatchesIn("Ф??до", "Фидо", "KOI8-R"));
+}
+
+TEST_CASE("A glob reads the CP866 look-alikes as one letter [text_search]") {
+    using amberedit::encoding::globMatchesIn;
+    // The subject as it arrived: р typed as the Latin p, twice.
+    const std::string subject = "28 декабpя в истоpии Фидо";
+    CHECK(globMatchesIn("*в истории Фидо", subject, "CP866"));
+    // And the other way round, the pattern spelt in the other layout.
+    CHECK(globMatchesIn("*в истоpии Фидо", "28 декабря в истории Фидо", "CP866"));
+    // Under any other charset they are different letters.
+    CHECK_FALSE(globMatchesIn("*в истории Фидо", subject, "KOI8-R"));
+    CHECK_FALSE(globMatchesIn("*в истории Фидо", subject, "UTF-8"));
+}
