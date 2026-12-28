@@ -659,6 +659,48 @@ TEST_CASE("Cfm is read off the FLAGS control line [jam][squish][opus]") {
     CHECK_FALSE(msgbase.header(3).wantsConfirmation());
 }
 
+TEST_CASE("A message's size is the bytes the base keeps it in [jam][squish][opus]") {
+    // Counted in the message's own charset and not in the UTF-8 it is read in:
+    // a Cyrillic letter is one byte in CP866 and two here.
+    TempDir dir;
+    AreaConfig area;
+    area.tag = "netmail";
+    area.kind = AreaKind::Netmail;
+    area.address = *amberedit::domain::FtnAddress::parse("192:168/2");
+
+    SUBCASE("JAM") {
+        area.path = (dir.path() / "netmail").string();
+        area.type = MsgBaseType::Jam;
+        createEmptyJamBase(area.path);
+    }
+    SUBCASE("Squish") {
+        area.path = (dir.path() / "netmail").string();
+        area.type = MsgBaseType::Squish;
+        REQUIRE(SquishBase().create(area.path).has_value());
+    }
+    SUBCASE("Fido *.msg") {
+        area.path = dir.path().string();
+        area.type = MsgBaseType::Opus;
+    }
+
+    FtnMsgBase msgbase("CP866");
+    REQUIRE(msgbase.open(area).has_value());
+
+    REQUIRE(valueOf(msgbase.write(netmailDraft())) == 1);
+    MessageDraft longer = netmailDraft();
+    for (int i = 0; i < 100; ++i) longer.lines[0] += "Ж";
+    REQUIRE(valueOf(msgbase.write(longer)) == 2);
+    // The header is not counted: a longer name leaves the size where it was.
+    MessageDraft renamed = netmailDraft();
+    renamed.to = "Иван Петрович Сидоров";
+    REQUIRE(valueOf(msgbase.write(renamed)) == 3);
+
+    const uint64_t size = msgbase.body(1).storedBytes;
+    CHECK(size > 0);
+    CHECK(msgbase.body(2).storedBytes == size + 100);
+    CHECK(msgbase.body(3).storedBytes == size);
+}
+
 TEST_CASE("The Cfm bit is never stored in a Squish attributes word [squish]") {
     // It is AmberEdit's own bit in a word every other program reads as
     // FTS-0001's, so a message written with it set carries it in its FLAGS line

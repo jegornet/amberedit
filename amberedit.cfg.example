@@ -400,9 +400,8 @@ show_location on
 # Whether the reader says how much message there is: its size at the left end of
 # the rule that closes the header block — a bare count of bytes under a kilobyte
 # ("917") and kilobytes or megabytes above it ("4k"). Optional; off by default,
-# and it costs no row when it is on. What is counted is the whole message,
-# service lines included, as it stands here in UTF-8 rather than in the bytes the
-# base keeps it in.
+# and it costs no row when it is on. What is counted is the bytes the base keeps
+# the text and the service lines in, the fixed header left out.
 reader_show_message_size off
 
 # --- diagnostics --------------------------------------------------------------

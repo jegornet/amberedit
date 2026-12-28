@@ -369,6 +369,12 @@ struct MessageBody {
     /// config was. False where there was no message to read.
     bool charsetDeclared{false};
 
+    /// How many bytes the base keeps the control lines and the text in, as the
+    /// format stores them — `RawMessage::storedBytes`, handed up untouched. Not
+    /// the size of `lines`, which are UTF-8 by now: a message stored in CP866
+    /// takes about half as many bytes on disk as it does here.
+    uint64_t storedBytes{0};
+
     /// The visible text, service lines dropped, joined with newlines.
     [[nodiscard]] std::string text() const;
 

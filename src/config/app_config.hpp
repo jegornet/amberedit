@@ -1821,10 +1821,10 @@ struct AppConfig {
     /// the byte — and drawn in the kludges' color, since it is about the
     /// message and is not the message.
     ///
-    /// What is counted is the message as it stands here: every line it holds,
-    /// service lines included, in the UTF-8 everything above the message-base
-    /// port is. Not the bytes the base keeps it in, which are the storage's own
-    /// — the same message written in CP866 takes fewer of them.
+    /// What is counted is the message as the base keeps it: the bytes its
+    /// control lines and its text are stored in, in the message's own charset,
+    /// and not the UTF-8 it is read in here — a message in CP866 would come out
+    /// twice its size. The fixed header is not counted.
     bool readerShowMessageSize{false};
 
     /// Whether the area list, the reader and the editor show the menu button in

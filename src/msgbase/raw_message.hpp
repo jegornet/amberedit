@@ -73,6 +73,14 @@ struct RawMessage {
     /// the tearline and origin line in it, and — in JAM — the SEEN-BY and PATH
     /// lines the format keeps apart put back at the end where they belong.
     std::string text;
+
+    /// How many bytes the base keeps the control lines and the text in, as the
+    /// format stores them and in the message's own charset: neither of the two
+    /// strings above, which are rebuilt into the one shape every format is read
+    /// in. The fixed header is not counted, and neither are the subfields JAM
+    /// keeps the names, the subject and the addresses in — what other formats
+    /// hold in that header. Filled in whether or not the text was read.
+    uint64_t storedBytes{0};
 };
 
 /// A message on its way into a base.

@@ -2021,11 +2021,10 @@ TEST_CASE("The rule under the header says how much message there is "
     REQUIRE(fixture.state.readBody);
     fixture.config.readerShowMessageSize = true;
 
-    // The whole message, service lines included, each line with the newline
-    // that ends it — which is what the reader is asked to say in as few
-    // characters as it can.
-    size_t bytes = 0;
-    for (const auto& line : fixture.state.readBody->lines) bytes += line.text.size() + 1;
+    // The bytes the base keeps the message in, which is what the reader is
+    // asked to say in as few characters as it can.
+    const uint64_t bytes = fixture.state.readBody->storedBytes;
+    REQUIRE(bytes > 0);
     REQUIRE(bytes < 1024);
     // A count of bytes is written bare, with no unit after it.
     const std::string size = std::to_string(bytes);

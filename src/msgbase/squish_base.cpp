@@ -558,6 +558,7 @@ tl::expected<void, ErrorPtr> SquishBase::read(uint32_t index, RawMessage& out,
 
     const uint32_t body = frame.messageLength - static_cast<uint32_t>(kMessageHeaderSize);
     const uint32_t controlLength = std::min(frame.controlLength, body);
+    out.storedBytes = body;
     const uint64_t controlAt = entry.offset + frameHeaderSize_ + kMessageHeaderSize;
 
     out.control.clear();

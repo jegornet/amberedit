@@ -6,6 +6,7 @@
 - fix @OEcho ignoring the message's AREA: line
 - Esc in the area picker closes it even with a name half typed, rather than first clearing the name
 - Ctrl-W, Alt-Backspace and Ctrl-Backspace delete a word in the area list's quick search and in the nodelist's Lookup line
+- fix reader_show_message_size counting the message in UTF-8 rather than in the bytes the base keeps it in
 
 ## 0.11.4 — 2026-12-14
 

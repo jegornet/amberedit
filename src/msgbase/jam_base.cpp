@@ -661,6 +661,21 @@ tl::expected<void, ErrorPtr> JamBase::read(uint32_t index, RawMessage& out,
     // subfield order, leading service lines into `control` and the trailing
     // ones — Via, SEEN-BY, PATH, which stand after the origin — onto the end
     // of the text.
+    // The subfields standing in for what other formats keep in the header are
+    // left out of the size, which is the control lines and the text; each of
+    // the rest counts with the subfield header it is stored behind.
+    out.storedBytes = header.textLength;
+    for (const auto& field : subfields) {
+        switch (field.id) {
+            case kSubSenderName:
+            case kSubReceiverName:
+            case kSubSubject:
+            case kSubOrigAddress:
+            case kSubDestAddress: break;
+            default: out.storedBytes += kSubfieldHeaderSize + field.data.size(); break;
+        }
+    }
+
     std::string trailing;
     for (const auto& field : subfields) {
         switch (field.id) {

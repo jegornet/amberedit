@@ -240,6 +240,7 @@ tl::expected<void, ErrorPtr> OpusBase::read(uint32_t index, RawMessage& out,
         const size_t terminator = body.find('\0');
         if (terminator != std::string::npos) body.resize(terminator);
     }
+    out.storedBytes = body.size();
     splitLeadingKludges(body, &out.control, &out.text);
 
     // INTL names both zones; FMPT and TOPT the points. Nothing else states

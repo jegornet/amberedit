@@ -444,6 +444,7 @@ MessageBody FtnMsgBase::body(uint32_t index, const std::string& asked) const {
 
     const std::string whole = raw.control + raw.text;
     splitBody(whole, out);
+    out.storedBytes = raw.storedBytes;
 
     // The control lines, and not the text after them, for the same reason
     // header() reads them: one message is read in one charset, and a charset

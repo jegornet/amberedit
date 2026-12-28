@@ -320,19 +320,17 @@ std::string sizeText(size_t bytes) {
 /// it — or nothing, which is what the config turns it off gets and what a
 /// screen with no message on it gets.
 ///
-/// Every line the message holds is counted, service lines included, with the
-/// newline ending it: what is measured is the message, not the part of it this
-/// reader happens to be showing, so showing the kludges or hiding them leaves
-/// the number where it was. It is the UTF-8 the base was decoded into and not
-/// the bytes on disk — above `ports::IMsgBase` those do not exist, and the same
-/// message stored in CP866 takes fewer of them.
+/// The bytes the base keeps the control lines and the text in, as the driver
+/// counted them — `MessageBody::storedBytes` — and not the UTF-8 the lines were
+/// decoded into, which for a message stored in CP866 is twice the number. What
+/// is measured is the message, not the part of it this reader happens to be
+/// showing, so showing the kludges or hiding them leaves the number where it
+/// was.
 std::string messageSize(const AppState& state) {
     if (!state.config.readerShowMessageSize || !state.readHeader || !state.readBody) {
         return {};
     }
-    size_t bytes = 0;
-    for (const auto& line : state.readBody->lines) bytes += line.text.size() + 1;
-    return sizeText(bytes);
+    return sizeText(static_cast<size_t>(state.readBody->storedBytes));
 }
 
 /// The rule closing the header block, with what stands in it: the size of the
