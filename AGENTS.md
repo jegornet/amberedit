@@ -579,7 +579,9 @@ into the two packaging changelogs:
 Then tag `v0.7.2`. The release workflow checks the tag against `CMakeLists.txt`,
 `amberedit.spec`, `debian/changelog` and `PKGBUILD` before it builds anything, so
 a file missed here is a release that stops rather than one that ships the old
-number.
+number. It also cuts the lines under `## 0.7.2` out of `CHANGELOG.md` and makes
+them the text of the release page, so a heading left as `## Unreleased` stops the
+release there too.
 
 ### The "what's new" announcement
 

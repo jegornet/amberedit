@@ -64,6 +64,32 @@ jobs:
 
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
+      # The release page says what CHANGELOG.md says under this version's
+      # heading, the heading itself left off: the page already carries the tag.
+      # Cut here rather than in the publish job so that a tag with no section of
+      # its own stops before anything is built rather than after all of it.
+      - name: Cut the release notes out of CHANGELOG.md
+        run: |
+          v='${{ steps.v.outputs.version }}'
+          awk -v head="## $v" '
+            /^## / { if (on) exit; on = ($0 == head || index($0, head " ") == 1); next }
+            on { lines[++n] = $0 }
+            END {
+              first = 1; while (first <= n && lines[first] ~ /^[[:space:]]*$/) first++
+              last = n;  while (last >= first && lines[last] ~ /^[[:space:]]*$/) last--
+              for (i = first; i <= last; i++) print lines[i]
+            }' CHANGELOG.md > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            echo "::error::CHANGELOG.md has no lines under a '## $v' heading"
+            exit 1
+          fi
+          cat release-notes.md
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-notes
+          path: release-notes.md
+
       - name: Build the tarball
         run: |
           v='${{ steps.v.outputs.version }}'
@@ -441,9 +467,14 @@ jobs:
       - name: Leave the source tarball out
         run: rm -rf artifacts/tarball
 
+      # The notes are the page's text and not one of its files.
+      - name: Take the release notes aside
+        run: mv artifacts/release-notes/release-notes.md . && rm -rf artifacts/release-notes
+
       - name: Publish
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.tag || github.ref_name }}
           draft: true
+          body_path: release-notes.md
           files: artifacts/**/*
