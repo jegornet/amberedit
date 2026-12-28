@@ -225,12 +225,6 @@ Outcome handleEvent(AppState& state, const Event& event) {
         }
         return Outcome::Ignored;
     }
-    // Esc closes the search rather than the dialog while something is being
-    // typed: that is what the key most plainly means there.
-    if (event == Event::Escape && !picker.search.empty()) {
-        picker.search.clear();
-        return Outcome::Ignored;
-    }
     // Every other key ends the search — once the cursor is being moved by hand
     // or an area is being picked, the query has said what it had to say.
     picker.search.clear();

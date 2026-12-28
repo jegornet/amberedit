@@ -3140,7 +3140,11 @@ decides what an occurrence is.
   same two. `ui/area_dialog.*` is the modal both open: every area the tosser
   config declares, by name, in the order `arealist_sort` puts the area list in.
   It opens on the first of them and is searched by typing a name the way the area
-  list is. `AreaPicker::purpose` is which of the four asked, and `app_shell.cpp`
+  list is, with one difference: **Esc closes the box whatever has been typed**,
+  where the area list's Esc first takes the query away. The list is the screen
+  and has nothing behind it to go back to; the picker is a question on the way,
+  and a name half typed into it is still an answer being given up on.
+  `AreaPicker::purpose` is which of the four asked, and `app_shell.cpp`
   starts the right message once an area is picked, copying the `AreaConfig` out
   of the manager's list first, since everything after that opens and closes
   bases.

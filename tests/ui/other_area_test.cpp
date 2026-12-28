@@ -521,6 +521,22 @@ TEST_CASE("The picker searches by name, as the area list does [other_area]") {
           area_dialog::Outcome::Picked);
 }
 
+TEST_CASE("Esc closes the picker with a name half typed [other_area]") {
+    TwoAreaFixture fixture;
+    REQUIRE(message_list::enterArea(fixture.state, fixture.source).has_value());
+    message_read::handleEvent(fixture.state, Event::Character('n'));
+    REQUIRE(fixture.state.areaPicker);
+
+    area_dialog::handleEvent(fixture.state, Event::Character('t'));
+    REQUIRE_FALSE(fixture.state.areaPicker->search.empty());
+
+    // The box is put away at once, not first emptied of what was typed.
+    CHECK(area_dialog::handleEvent(fixture.state, Event::Escape) ==
+          area_dialog::Outcome::Dismissed);
+    CHECK_FALSE(fixture.state.areaPicker);
+    CHECK(fixture.state.navigator.current() == ScreenId::MessageRead);
+}
+
 TEST_CASE(
     "A reply moved into another area is written there and read here "
     "[other_area]") {
