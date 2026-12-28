@@ -323,6 +323,35 @@ TEST_CASE("the first character typed replaces the address the box opened on "
     CHECK(cursorAddress(fixture.area) == "2:222/0");
 }
 
+TEST_CASE("the word keys take a word off the end of the lookup [nodelist][ui]") {
+    Fixture fixture;
+    nodelist_dialog::open(fixture.area.state);
+    auto& view = *fixture.area.state.nodelistView;
+    view.lookup.clear();
+
+    type(fixture.area, "Kim Heino");
+    nodelist_dialog::handleEvent(fixture.area.state,
+                                 Event::Named(Event::Name::Backspace, false, true));
+    CHECK(view.lookup == "Kim ");
+    nodelist_dialog::handleEvent(fixture.area.state,
+                                 Event::Named(Event::Name::Backspace, true, false));
+    CHECK(view.lookup.empty());
+    // On an empty line it does nothing, the box included.
+    nodelist_dialog::handleEvent(fixture.area.state,
+                                 Event::Character("w", true, false, false));
+    CHECK(fixture.area.state.nodelistView.has_value());
+
+    // Over the address the box opened on it edits the address rather than
+    // replacing it, as Backspace does.
+    nodelist_dialog::open(fixture.area.state);
+    REQUIRE(fixture.area.state.nodelistView->lookup == fixture.sender);
+    nodelist_dialog::handleEvent(fixture.area.state,
+                                 Event::Named(Event::Name::Backspace, false, true));
+    CHECK(fixture.area.state.nodelistView->lookup ==
+          fixture.sender.substr(0, fixture.sender.find_last_of("/.:") + 1));
+    CHECK_FALSE(fixture.area.state.nodelistView->seeded);
+}
+
 TEST_CASE("a line already edited is added to rather than replaced [nodelist][ui]") {
     Fixture fixture;
     nodelist_dialog::open(fixture.area.state);

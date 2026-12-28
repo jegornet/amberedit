@@ -17,6 +17,7 @@
 #include "ui/scope_dialog.hpp"
 #include "ui/screens/message_list_screen.hpp"
 #include "ui/scrollbar.hpp"
+#include "ui/text_editor.hpp"
 #include "ui/text_layout.hpp"
 #include "ui/theme.hpp"
 
@@ -1173,6 +1174,15 @@ bool handleEvent(AppState& state, const Event& event) {
         // An emptied query puts the heading back and leaves the cursor on
         // whatever it last found: erasing a search is not undoing it.
         state.areaSearch.pop_back();
+        applySearch(state);
+        return true;
+    }
+    // The editor's word key takes a word off the end, as it does in every field:
+    // a tag is dotted words, and `RU.FIDONET.TODAY` typed one too far is put
+    // right a word at a time rather than a letter.
+    if (state.keys.is(event, Command::ComposeDeleteWord) && !state.areaSearch.empty()) {
+        state.areaSearch.erase(
+            wordStartBefore(state.areaSearch, state.areaSearch.size()).value_or(0));
         applySearch(state);
         return true;
     }

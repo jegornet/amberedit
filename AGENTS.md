@@ -3361,7 +3361,9 @@ taking a row.
   the typing is in, in whichever box is up — so a box with a field added to it
   is added there and nowhere else. The nodelist box's Lookup line and the
   listings' quick search are not fields: they are typed onto the end and have
-  no cursor to put anywhere.
+  no cursor to put anywhere. The Lookup line and the area list's search still
+  answer `compose.delete_word`, taking a word off that end — the key a hand
+  reaches for in every field, `wordStartBefore()` saying what a word is.
 - **Three boxes answer no key at all.** `ui/rescan_dialog.*`,
   `ui/progress_dialog.*` and `ui/running_dialog.*` are the three that stand over
   a screen while the loop is blocked inside a call — every base being opened

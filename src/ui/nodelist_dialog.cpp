@@ -13,6 +13,7 @@
 #include "ui/input_field.hpp"
 #include "ui/list_page.hpp"
 #include "ui/scrollbar.hpp"
+#include "ui/text_editor.hpp"
 #include "ui/text_layout.hpp"
 #include "ui/theme.hpp"
 
@@ -574,6 +575,16 @@ Outcome handleEvent(AppState& state, const Event& event) {
     // is the same order every screen answers its commands in.
     if (event == Event::Escape || state.keys.is(event, Command::ReaderNodelist)) {
         state.nodelistView.reset();
+        return Outcome::Ignored;
+    }
+    // The editor's word key takes a word off the end of the line, on Backspace's
+    // terms: behind the key that closes the box, so a layout putting both on one
+    // chord still closes it.
+    if (state.keys.is(event, Command::ComposeDeleteWord)) {
+        if (view.lookup.empty()) return Outcome::Ignored;
+        view.seeded = false;
+        view.lookup.erase(wordStartBefore(view.lookup, view.lookup.size()).value_or(0));
+        seek(/*next=*/false);
         return Outcome::Ignored;
     }
     // Every printable character goes into the line, the space among them: a

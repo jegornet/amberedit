@@ -5,6 +5,7 @@
 - twit and twit_subj ignore Cyrillic case and the CP866 look-alikes (H/Н, p/р, y/у), as find does
 - fix @OEcho ignoring the message's AREA: line
 - Esc in the area picker closes it even with a name half typed, rather than first clearing the name
+- Ctrl-W, Alt-Backspace and Ctrl-Backspace delete a word in the area list's quick search and in the nodelist's Lookup line
 
 ## 0.11.4 — 2026-12-14
 

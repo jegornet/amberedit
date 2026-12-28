@@ -27,7 +27,7 @@ standing in both.
 |---|------------------------------------------------------------------|
 | `↑` `↓` `PgUp` `PgDn` `Space`, `Home` `End` | move                                                             |
 | `Enter`, `→`, click | open the area under the cursor                                   |
-| any letter | search by area tag; `Backspace` edits the query, `Esc` closes it |
+| any letter | search by area tag; `Backspace` edits the query, `Ctrl-W` / `Alt-Backspace` / `Ctrl-Backspace` take a word off it, `Esc` closes it |
 | `/` | go to the next area with unread messages                         |
 | `Ctrl-U` | show only the areas with unread messages, or all of them again |
 | `Ctrl-R` | rescan the message bases                                   |
@@ -78,7 +78,7 @@ standing in both.
 | `v` / `Alt-V` | select text: Shift with the arrows, or `Space` to anchor and the bare arrows; `q`, `n` and `g` there reply quoting only what is selected. In a wide window a drag across the text does the same without `v`, so does a double click (a word) or a triple one (the line), and a click outside it leaves (`reader_drag_to_select`) |
 | `i` / `Alt-I` | technical info from the message base                                         |
 | `w` / `F7` / `Alt-W` | export the message to a text file or decode UUE if any — with messages marked, asks whether you mean those or this one |
-| `Ctrl-N` / `F10` | the nodelist                                                                 |
+| `Ctrl-N` / `F10` | the nodelist; `Ctrl-W` / `Alt-Backspace` / `Ctrl-Backspace` take a word off its Lookup line |
 | `Space` | show a message blanked as a twit                                             |
 | `Esc` `Backspace` | back to the area list                                                        |
 

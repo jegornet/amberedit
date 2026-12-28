@@ -342,6 +342,25 @@ TEST_CASE("The bare letter still types into the quick search [arealist]") {
     CHECK(fixture.state.areaCursor == 1);
 }
 
+TEST_CASE("The word keys take a word off the end of the quick search [arealist]") {
+    Fixture fixture({passthroughArea("ru.fidonet.today"), passthroughArea("ru.golded")});
+
+    for (const char c : std::string("ru.fidonet.tox"))
+        REQUIRE(area_list::handleEvent(fixture.state, Event::Character(c)));
+    REQUIRE(fixture.state.areaSearch == "ru.fidonet.tox");
+
+    // Alt-Backspace, Ctrl-Backspace and Ctrl-W alike: the word, not the letter.
+    REQUIRE(area_list::handleEvent(fixture.state,
+                                   Event::Named(Event::Name::Backspace, false, true)));
+    CHECK(fixture.state.areaSearch == "ru.fidonet.");
+    REQUIRE(area_list::handleEvent(fixture.state,
+                                   Event::Named(Event::Name::Backspace, true, false)));
+    CHECK(fixture.state.areaSearch == "ru.");
+    REQUIRE(
+        area_list::handleEvent(fixture.state, Event::Character("w", true, false, false)));
+    CHECK(fixture.state.areaSearch.empty());
+}
+
 TEST_CASE(
     "A letter a layout has made a command stops typing into the search "
     "[arealist][keys]") {
