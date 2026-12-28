@@ -1183,6 +1183,48 @@ TEST_CASE(
     CHECK(plain.lines[0] == "Vasya Pupkin wrote:");
 }
 
+TEST_CASE(
+    "A moved reply names the echo the message's AREA: line gives, not the area "
+    "it was read in [builder]") {
+    const TempFile tpl("@moved*** Answering a msg posted in area @OEcho (@ODesc).\n");
+
+    AppConfig cfg = config();
+    cfg.templatePath = tpl.path();
+    AreaConfig target = areaOf(AreaKind::Echo);
+    target.tag = "test.other";
+    // A collector of personal mail, holding a message tossed into an echo.
+    AreaConfig source = areaOf(AreaKind::Local);
+    source.tag = "PERSONAL.MAIL";
+    source.description = "Mail to me";
+
+    ComposeFields fields = netmailFields();
+    fields.netmail = false;
+    fields.moved = true;
+
+    MessageHeader original;
+    original.from = "Vasya Pupkin";
+    MessageBody body;
+    body.lines = {{"AREA:ru.fidonet.today", false}, {"hello there", false}};
+
+    const BuildRequest moved{cfg,   target,  fields,     &original,
+                             &body, &source, 0x68A1B2C3, 180};
+    const auto text = startingText(moved);
+    REQUIRE(!text.lines.empty());
+    CHECK(text.lines[0] == "*** Answering a msg posted in area ru.fidonet.today ().");
+
+    // The echo passed in as the area the message was posted to keeps its own
+    // description.
+    AreaConfig echo = areaOf(AreaKind::Echo);
+    echo.tag = "RU.FIDONET.TODAY";
+    echo.description = "Today in Fidonet";
+    const BuildRequest declared{cfg,   target, fields,     &original,
+                                &body, &echo,  0x68A1B2C3, 180};
+    const auto named = startingText(declared);
+    REQUIRE(!named.lines.empty());
+    CHECK(named.lines[0] ==
+          "*** Answering a msg posted in area RU.FIDONET.TODAY (Today in Fidonet).");
+}
+
 TEST_CASE("A forward carries the message rather than answering it [builder]") {
     const TempFile tpl(
         "@forward* Forwarded by @CName\n"

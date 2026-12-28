@@ -3,6 +3,7 @@
 ## Unreleased
 
 - twit and twit_subj ignore Cyrillic case and the CP866 look-alikes (H/Н, p/р, y/у), as find does
+- fix @OEcho ignoring the message's AREA: line
 
 ## 0.11.4 — 2026-12-14
 

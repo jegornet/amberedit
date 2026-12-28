@@ -29,7 +29,8 @@ struct BuildRequest {
     /// The area that message was read in, when what is being written is going
     /// into a different one — a reply moved, or a forward. Null when the two
     /// are the same area. It is what @oecho names, and what the template's
-    /// @moved lines are written for.
+    /// @moved lines are written for — unless the message's own `AREA:` line
+    /// names another echo, which is then where it was posted.
     const domain::AreaConfig* originalArea{nullptr};
     /// When the message is being written, and how far the clock here stands
     /// from UTC. Passed in rather than read off the clock so that what goes

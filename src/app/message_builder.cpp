@@ -337,7 +337,7 @@ TemplateContext contextFor(const BuildRequest& request) {
     context.ctzoffset = zone;
     context.cecho = request.area.tag;
     context.cdesc = request.area.description;
-    // Where the message being answered was read. The two differ only for a
+    // Where the message being answered was posted. The two differ only for a
     // reply moved into another area, which is exactly when a template has
     // anything to say about them — GoldED's own writes "Answering a msg posted
     // in area @OEcho" on its @moved lines.
@@ -345,6 +345,19 @@ TemplateContext contextFor(const BuildRequest& request) {
         request.originalArea != nullptr ? request.originalArea->tag : context.cecho;
     context.odesc = request.originalArea != nullptr ? request.originalArea->description
                                                     : context.cdesc;
+    // Where the message names the echo it was posted to on its own `AREA:`
+    // line, that echo is where it was posted, whatever area this system read
+    // it in — a carbon copy, a personal-mail collector, a dupe area. The
+    // description is the area's that was passed and so is dropped with its
+    // tag: one that belongs to another area is no description of this echo.
+    if (request.originalArea != nullptr && request.originalBody != nullptr) {
+        const std::string posted = areaTagOf(*request.originalBody);
+        if (!posted.empty() &&
+            !config::text::iequals(posted, request.originalArea->tag)) {
+            context.oecho = posted;
+            context.odesc.clear();
+        }
+    }
 
     context.tname = fields.toName;
     context.taddr = fields.toAddr;

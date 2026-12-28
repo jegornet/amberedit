@@ -616,6 +616,22 @@ bool leaveToAddr(AppState& state) {
     return true;
 }
 
+/// The area the message in the reader was posted to: the echo its own `AREA:`
+/// line names where the tosser config declares one, so that @oecho comes with
+/// that echo's description, and the area it is being read in otherwise — the
+/// builder takes the tag off the line itself where no area answers to it.
+const domain::AreaConfig& postedArea(const AppState& state) {
+    const std::string tag =
+        state.readBody ? app::areaTagOf(*state.readBody) : std::string{};
+    if (tag.empty() || config::text::iequals(tag, state.currentArea.tag)) {
+        return state.currentArea;
+    }
+    for (const auto& entry : state.manager.areas()) {
+        if (config::text::iequals(entry.config.tag, tag)) return entry.config;
+    }
+    return state.currentArea;
+}
+
 /// Everything the message builder needs, gathered off the state. The message
 /// being answered or forwarded is the one in the reader — which is where both
 /// are begun.
@@ -638,14 +654,15 @@ app::BuildRequest buildRequest(AppState& state) {
         state.compose,
         carries && state.readHeader ? &*state.readHeader : nullptr,
         carries && state.readBody ? &*state.readBody : nullptr,
-        // The area that message was read in, named only when this one is going
-        // somewhere else — @oecho is the area itself when it is not. A reply
+        // The area that message was posted to — the echo its `AREA:` line
+        // names, else the one it was read in — named only when this one is
+        // going somewhere else: @oecho is the area itself when it is not. A reply
         // following the message's own AREA: line names nothing either: as far
         // as the message is concerned it is being answered in the echo it was
         // posted to, and what the area it was *read* in happens to be called is
         // this system's business and not the network's.
         carries && state.composeGoesElsewhere() && !state.compose.direct
-            ? &state.currentArea
+            ? &postedArea(state)
             : nullptr,
         now,
         sys::utcOffsetMinutes(now),
