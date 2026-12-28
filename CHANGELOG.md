@@ -3,14 +3,14 @@
 ## 0.11.5 — 2026-12-28
 
 - twit and twit_subj ignore Cyrillic case and the CP866 look-alikes (H/Н, p/р, y/у), as find does
-- fix @OEcho ignoring the message's AREA: line
+- fix `@OEcho` ignoring the message's AREA: line
 - Esc in the area picker closes it even with a name half typed, rather than first clearing the name
 - Ctrl-W, Alt-Backspace and Ctrl-Backspace delete a word in the area list's quick search and in the nodelist's Lookup line
 - fix reader_show_message_size counting the message in UTF-8 rather than in the bytes the base keeps it in
 
 ## 0.11.4 — 2026-12-14
 
-- add urlhandler @copy: a click on a link copies it to the clipboard; the default where urlhandler is not set
+- add urlhandler `@copy`: a click on a link copies it to the clipboard; the default where urlhandler is not set
 - fix editor delete-line button selecting part of the next line
 - fix the wheel in the editor after a click selecting from the click to the cursor
 - fix resizing the window dropping the selection
@@ -110,7 +110,7 @@
 - rename `quote_trailer` to `quote_footer` and the theme role `trailer` to `footer` for consistency (we refer to the tagline, tearline, and origin lines as the footer rather than the trailer); the old names are kept as aliases
 - export a message to a text file with its kludges if the reader is showing them
 - the word keys (Alt-B/Alt-F, Alt+arrows, Ctrl-W/Alt-Backspace) now work in the header fields too
-- compose_add_kludge now expands the template tokens (@longpid, @version, @cname and the rest) and may name a @file: of texts to pick one from
+- compose_add_kludge now expands the template tokens (`@longpid`, `@version`, `@cname` and the rest) and may name a `@file:` of texts to pick one from
 - the mouse wheel no longer moves the selection in the corner menu (≡) or the Mark messages box
 
 ## 0.9.0 — 2026-09-27
@@ -192,7 +192,7 @@
 - mark toggle moves from T to Ctrl-T key
 - add config_charset
 - add echotosslog
-- add @area value to arealist_description_default
+- add `@area` value to arealist_description_default
 - add list_text theme color
 - keep forwards when the external editor writes nothing
 - document the PuTTY truecolor workaround
@@ -250,7 +250,7 @@
 
 ## 0.6.1 — 2026-08-30
 
-- @file: lists for origin, tearline and twits
+- `@file:` lists for origin, tearline and twits
 
 ## 0.6 — 2026-08-30
 

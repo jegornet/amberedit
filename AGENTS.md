@@ -524,6 +524,11 @@ not in it. The packaging changelogs stay on the bump: `%changelog` and
 `debian/changelog` are stanzas under a version, and an unreleased change has no
 version to stand under.
 
+**A word of a line that starts with `@` stands in backticks** — `` `@OEcho` ``,
+`` `@copy` ``, `` `@file:` `` — never bare. It is a template token or a value
+the config takes, written as the user types it, and GitHub renders a bare
+`@OEcho` in a Markdown file as a mention of whoever holds that account name.
+
 Nothing a user can see is nothing to write. A refactor, a test, a comment, a
 build fix leaves the file alone, and between a bump and the first change that
 does have a line the file carries no `## Unreleased` heading at all — the version
