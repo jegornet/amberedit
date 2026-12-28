@@ -11,7 +11,7 @@
 %bcond_without check
 
 Name:           amberedit
-Version:        0.11.4
+Version:        0.11.5
 Release:        1%{?dist}
 Summary:        FidoNet mail editor
 
@@ -107,6 +107,13 @@ squish.cfg. Supports both UTF-8 and legacy encodings such as CP866 or CP437.
 %{_datadir}/%{name}/themes
 
 %changelog
+* Mon Dec 28 2026 Yegor Gluhov <git@jegor.net> - 0.11.5-1
+- twit and twit_subj ignore Cyrillic case and the CP866 look-alikes (H/Н, p/р, y/у), as find does
+- fix @OEcho ignoring the message's AREA: line
+- Esc in the area picker closes it even with a name half typed, rather than first clearing the name
+- Ctrl-W, Alt-Backspace and Ctrl-Backspace delete a word in the area list's quick search and in the nodelist's Lookup line
+- fix reader_show_message_size counting the message in UTF-8 rather than in the bytes the base keeps it in
+
 * Mon Dec 14 2026 Yegor Gluhov <git@jegor.net> - 0.11.4-1
 - add urlhandler @copy: a click on a link copies it to the clipboard; the default where urlhandler is not set
 - fix editor delete-line button selecting part of the next line
