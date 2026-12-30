@@ -315,7 +315,8 @@ the nodelist box opens to.
 
 The nodelists themselves are compiled at startup whenever they have changed, so
 there is nothing to run by hand; `amberedit --compile` compiles them anyway and
-exits without starting the editor.
+exits without starting the editor. `list_compile_on_start off` skips the check at
+startup, for lists kept up to date by `--compile` from cron.
 Which files, under what patterns, and where the compiled one goes — see
 `amberedit.cfg.example`.
 

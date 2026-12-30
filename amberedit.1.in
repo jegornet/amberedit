@@ -64,8 +64,10 @@ converted per area where an area group says so. A UTF\-8 terminal locale is
 recommended.
 .PP
 Nodelists, pointlists and echolists the config names are compiled at every
-start, whenever the files on disk have changed; one that is missing or will not
-read is a warning on the way past and never stops the program.
+start, whenever the files on disk have changed, unless
+.B list_compile_on_start
+is off; one that is missing or will not read is a warning on the way past and
+never stops the program.
 .SH OPTIONS
 .TP
 .BR \-c ", " \-\-config " " \fIpath\fR
@@ -107,7 +109,10 @@ a config already, naming the one it found.
 .TP
 .B \-\-compile
 Compile the nodelists and echolists even though they look unchanged, and exit
-without starting the editor \(em for cron or a tosser's after\-toss script. A
+without starting the editor \(em for cron or a tosser's after\-toss script,
+whatever
+.B list_compile_on_start
+says. A
 list that is missing or will not compile is a warning, and the exit status is
 3; the other lists are compiled all the same.
 .TP

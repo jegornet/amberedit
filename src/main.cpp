@@ -400,8 +400,10 @@ int main(int argc, char* argv[]) {
 
         // Before the terminal is taken over, which is the only place there is
         // left to say anything about either of them.
-        compileNodelists(appConfig, false);
-        compileEcholists(appConfig, false);
+        if (appConfig.listCompileOnStart) {
+            compileNodelists(appConfig, false);
+            compileEcholists(appConfig, false);
+        }
 
         auto source = amberedit::app::makeAreaSource(appConfig);
         if (!source) {

@@ -880,6 +880,15 @@ struct AppConfig {
     /// for naming somewhere else.
     std::string tempDirPath;
 
+    /// Whether a start looks at the nodelists and echolists and compiles the
+    /// ones that have changed, from `list_compile_on_start`. On by default.
+    ///
+    /// Off, a start does not so much as stat them, and the compiled files are
+    /// read as they stand — the case of lists on a share that is slow or not
+    /// always mounted, or of a cron job that keeps them up to date with
+    /// `--compile`, which compiles whatever this says.
+    bool listCompileOnStart{true};
+
     /// A file to write the errors the interface swallows to, from `error_log`.
     /// Empty where the config names none, which is the ordinary case and means
     /// nothing is written down anywhere.

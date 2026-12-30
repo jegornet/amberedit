@@ -1629,6 +1629,10 @@ tl::expected<bool, ErrorPtr> applySetting(AppConfig& cfg, const CfgEntry& entry)
         auto read = parseKeyReporting(entry);
         if (!read) return tl::make_unexpected(std::move(read).error());
         cfg.modifierKeyReporting = std::move(*read);
+    } else if (key == "list_compile_on_start") {
+        auto read = entry.flag();
+        if (!read) return tl::make_unexpected(std::move(read).error());
+        cfg.listCompileOnStart = *read;
     } else if (key == "tmpdir") {
         auto read = readPath(entry, "a directory to work in");
         if (!read) return tl::make_unexpected(std::move(read).error());

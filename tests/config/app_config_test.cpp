@@ -1055,6 +1055,13 @@ TEST_CASE("AppConfig reads the list scrollbar settings [app_config]") {
     CHECK_FALSE(loads("arealist_first_unread yes\n"));
     CHECK_FALSE(loads("msglist_scrollbar 1\n"));
 
+    // Whether a start compiles the lists that have changed. On by default;
+    // --compile does not ask.
+    CHECK(with("").listCompileOnStart);
+    CHECK(with("list_compile_on_start on\n").listCompileOnStart);
+    CHECK_FALSE(with("list_compile_on_start off\n").listCompileOnStart);
+    CHECK_FALSE(loads("list_compile_on_start yes\n"));
+
     // Whether a terminal short of the colors the theme is written in is told
     // about. On by default — it is a warning, and one turned off by default
     // would be one nobody ever saw.

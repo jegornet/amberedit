@@ -339,6 +339,12 @@ lastread_user 0
 # or one a reboot does not empty. Nothing is left in it either way.
 #tmpdir ~/ftn/tmp
 
+# Whether AmberEdit checks the nodelists and echolists at startup and compiles
+# the ones that have changed. Optional; on by default. Off, the compiled files
+# are used as they are — for lists on a slow or sometimes unmounted share, or
+# kept up to date by "amberedit --compile" from cron, which compiles either way.
+#list_compile_on_start on
+
 # --- echolists ----------------------------------------------------------------
 
 # The echolists you keep, for the descriptions they carry: what an echo is, in

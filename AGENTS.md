@@ -5413,7 +5413,11 @@ for it and for nothing else, and because nothing in the core knows it is there.
 Three config lines: `nodelist` — the file and, after it, the charset it is
 written in — `nodelist_db` and `tmpdir`.
 
-**Compiling happens at startup, and only when it is needed.** `main.cpp` calls
+**Compiling happens at startup, and only when it is needed** — and only where
+`list_compile_on_start` is on, which it is unless the config says otherwise. Off,
+a start does not stat the lists at all and reads the compiled files as they stand;
+`--compile` is not asked about it, being the way such a config keeps them up to
+date. `main.cpp` calls
 `refreshNodelist()` before the terminal is taken over — the only place left to
 say anything about it — and that compares what each `nodelist` line names *now*
 against what the compiled file says it named *then*: the path, the modification
