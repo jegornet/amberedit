@@ -11,7 +11,7 @@
 %bcond_without check
 
 Name:           amberedit
-Version:        0.11.5
+Version:        0.11.6
 Release:        1%{?dist}
 Summary:        FidoNet mail editor
 
@@ -107,6 +107,10 @@ squish.cfg. Supports both UTF-8 and legacy encodings such as CP866 or CP437.
 %{_datadir}/%{name}/themes
 
 %changelog
+* Wed Dec 30 2026 Yegor Gluhov <git@jegor.net> - 0.11.6-1
+- --compile compiles the nodelists and echolists and exits rather than starting the editor after them, with exit status 3 where a list is missing or would not compile
+- add list_compile_on_start: off, a start neither checks nor compiles the nodelists and echolists
+
 * Mon Dec 28 2026 Yegor Gluhov <git@jegor.net> - 0.11.5-1
 - twit and twit_subj ignore Cyrillic case and the CP866 look-alikes (H/Н, p/р, y/у), as find does
 - fix @OEcho ignoring the message's AREA: line

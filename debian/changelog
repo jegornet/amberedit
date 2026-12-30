@@ -1,3 +1,10 @@
+amberedit (0.11.6-1) unstable; urgency=low
+
+  * --compile compiles the nodelists and echolists and exits rather than starting the editor after them, with exit status 3 where a list is missing or would not compile
+  * add list_compile_on_start: off, a start neither checks nor compiles the nodelists and echolists
+
+ -- Yegor Gluhov <git@jegor.net>  Wed, 30 Dec 2026 12:00:00 +0000
+
 amberedit (0.11.5-1) unstable; urgency=low
 
   * twit and twit_subj ignore Cyrillic case and the CP866 look-alikes (H/Н, p/р, y/у), as find does

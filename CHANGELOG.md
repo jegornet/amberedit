@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.11.6 — 2026-12-30
 
 - `--compile` compiles the nodelists and echolists and exits rather than starting the editor after them, with exit status 3 where a list is missing or would not compile
 - add `list_compile_on_start`: off, a start neither checks nor compiles the nodelists and echolists
