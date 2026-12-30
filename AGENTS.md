@@ -341,7 +341,7 @@ nothing on that machine reads roff anyway.
 
 The `.TH` date is the page's own and is written by hand: it says when the page
 last changed, which is not when a release was cut. What the page states about the
-command line — the options, the three exit codes, the environment — is read off
+command line — the options, the four exit codes, the environment — is read off
 `src/main.cpp`, and a new option or a new exit code is added there and here in
 the one commit.
 
@@ -5419,7 +5419,14 @@ say anything about it — and that compares what each `nodelist` line names *now
 against what the compiled file says it named *then*: the path, the modification
 time, the length and the charset the line stated, written into the file as a
 `SourceState` per line. A listing and a stat per line, nothing read and no
-archive unpacked. `--compile` compiles anyway.
+archive unpacked. `--compile` compiles anyway and returns from `main()` straight
+after, ahead of the keys file and the theme, which are the interface's: it is
+the run cron or a tosser's script makes, and there is no terminal to hand an
+editor. **There, and only there, a problem is an exit status** — 3, where
+`CompileReport::problems` of either list holds anything: the lists are the
+whole of what was asked, and the status is all a script has to read. Both lists
+are compiled whatever the first answered. A start goes on treating the same
+problem as a warning, for the reason the next paragraph gives.
 
 **Nothing in the compiling fails as a whole.** A nodelist that is missing or will
 not read is a line in `CompileReport::problems`, and its `SourceState` is

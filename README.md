@@ -314,7 +314,8 @@ is placed at its parent's ("boss's") location — which is also the default view
 the nodelist box opens to.
 
 The nodelists themselves are compiled at startup whenever they have changed, so
-there is nothing to run by hand; `amberedit --compile` compiles them anyway.
+there is nothing to run by hand; `amberedit --compile` compiles them anyway and
+exits without starting the editor.
 Which files, under what patterns, and where the compiled one goes — see
 `amberedit.cfg.example`.
 

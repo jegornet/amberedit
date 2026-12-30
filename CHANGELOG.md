@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `--compile` compiles the nodelists and echolists and exits rather than starting the editor after them, with exit status 3 where a list is missing or would not compile
+
 ## 0.11.5 — 2026-12-28
 
 - twit and twit_subj ignore Cyrillic case and the CP866 look-alikes (H/Н, p/р, y/у), as find does

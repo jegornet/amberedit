@@ -6,14 +6,18 @@
 .\"
 .\" The date in .TH is the page's own and is written by hand. It says when the
 .\" page was last changed, which is not when a release was cut.
-.TH AMBEREDIT 1 2026-09-23 "AmberEdit @PROJECT_VERSION@" "AmberEdit Manual"
+.TH AMBEREDIT 1 2026-12-30 "AmberEdit @PROJECT_VERSION@" "AmberEdit Manual"
 .SH NAME
 amberedit \- FidoNet mail editor for the terminal
 .SH SYNOPSIS
 .B amberedit
 [\fB\-c\fR \fIconfig\fR]
 [\fB\-o\fR \fIline\fR]...
-[\fB\-\-compile\fR]
+.br
+.B amberedit
+[\fB\-c\fR \fIconfig\fR]
+[\fB\-o\fR \fIline\fR]...
+.B \-\-compile
 .br
 .B amberedit \-\-setup
 .br
@@ -102,9 +106,10 @@ writing a config rather than reading one, and it refuses to run where there is
 a config already, naming the one it found.
 .TP
 .B \-\-compile
-Compile the nodelists and echolists even though they look unchanged, then start
-as usual. They are compiled at every start when they have changed, so this is
-for the case where the compiled file is to be built again regardless.
+Compile the nodelists and echolists even though they look unchanged, and exit
+without starting the editor \(em for cron or a tosser's after\-toss script. A
+list that is missing or will not compile is a warning, and the exit status is
+3; the other lists are compiled all the same.
 .TP
 .BR \-h ", " \-\-help
 Print the usage and exit.
@@ -180,9 +185,11 @@ is a layout to copy.
 .SH EXIT STATUS
 .TP
 .B 0
-AmberEdit ran, or
+AmberEdit ran,
 .B \-\-setup
-wrote a config.
+wrote a config, or
+.B \-\-compile
+compiled the lists.
 .TP
 .B 1
 It could not start: no config found, a config, keys file or theme that will not
@@ -200,10 +207,17 @@ missing, an
 line that is not a config line,
 .B \-\-setup
 written together with
-.B \-c
+.BR \-c ,
+.B \-o
 or
-.BR \-o ,
+.BR \-\-compile ,
 or no terminal for the wizard to ask in.
+.TP
+.B 3
+Under
+.BR \-\-compile ,
+a nodelist or echolist that is missing or would not compile; the warning names
+it.
 .SH ENVIRONMENT
 .TP
 .B AMBEREDIT_CONFIG
@@ -309,7 +323,7 @@ amberedit \-o "theme themes/white.cfg" \-o "quote_margin 72"
 .EE
 .RE
 .PP
-Another config, with the nodelists built again on the way in:
+The nodelists and echolists built again, with no editor started:
 .PP
 .RS 4
 .EX

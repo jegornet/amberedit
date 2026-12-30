@@ -318,8 +318,9 @@ lastread_user 0
 #
 # AmberEdit compiles them itself at startup whenever they have changed, so a
 # nodelist that arrives while it is not running is compiled the next time it is;
-# "amberedit --compile" compiles them anyway. A nodelist that is missing or will
-# not read is a warning on the way past and never more than that.
+# "amberedit --compile" compiles them anyway and exits without starting the
+# editor. A nodelist that is missing or will not read is a warning on the way
+# past and never more than that.
 #nodelist ~/ftn/nodelist/nodelist.ndl
 #nodelist ~/ftn/nodelist/Z2DAILY.999
 #nodelist ~/ftn/nodelist/Z2PNT.Z99
@@ -381,9 +382,9 @@ lastread_user 0
 # the charset your locale names.
 #
 # AmberEdit compiles them itself at startup whenever they have changed, exactly
-# as it does the nodelists; "amberedit --compile" compiles them anyway. An
-# echolist that is missing or will not read is a warning on the way past and
-# never more than that.
+# as it does the nodelists; "amberedit --compile" compiles them anyway and
+# exits. An echolist that is missing or will not read is a warning on the way
+# past and never more than that.
 #echolist ~/ftn/echolist/echo50.lst CP866
 #echolist ~/ftn/echolist/elst2601.zip
 

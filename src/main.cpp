@@ -34,14 +34,15 @@ void printUsage(const char* program) {
         _("AmberEdit — a Fidonet mail editor.\n"
           "\n"
           "Usage:\n"
-          "  {0} [-c <config>] [-o <line>]... [--compile]\n"
+          "  {0} [-c <config>] [-o <line>]...\n"
+          "  {0} [-c <config>] [-o <line>]... --compile\n"
           "  {0} --setup\n"
           "\n"
           "Options:\n"
           "  -c, --config <path>   path to the AmberEdit config\n"
           "  -o, --option <line>   override config line\n"
           "      --setup           run the setup wizard\n"
-          "      --compile         compile the nodelists and echolists\n"
+          "      --compile         compile the nodelists and echolists and exit\n"
           "  -h, --help            this help\n"
           "  -V, --version         the AmberEdit version\n"
           "\n"
@@ -75,8 +76,9 @@ void printUsage(const char* program) {
 /// worth standing between the user and their mail.
 ///
 /// It says nothing at all in the ordinary case, which is a compiled file that
-/// is already the answer for the nodelists on disk.
-void compileNodelists(const amberedit::config::AppConfig& config, bool force) {
+/// is already the answer for the nodelists on disk. False where anything was
+/// said as a warning, which only `--compile` turns into an exit status.
+bool compileNodelists(const amberedit::config::AppConfig& config, bool force) {
     amberedit::nodelist::CompileOptions options;
     options.sources.reserve(config.nodelistSources.size());
     for (const auto& source : config.nodelistSources) {
@@ -107,6 +109,7 @@ void compileNodelists(const amberedit::config::AppConfig& config, bool force) {
     for (const auto& problem : report.problems) {
         std::cerr << amberedit::i18n::format(_("warning: {0}"), {problem}) << "\n";
     }
+    return report.problems.empty();
 }
 
 /// Compiles the echolists the config names, where they need it.
@@ -116,8 +119,8 @@ void compileNodelists(const amberedit::config::AppConfig& config, bool force) {
 /// unreadable echolist is a warning on the way past. An area whose description
 /// an echolist would have carried is then an area shown by whatever the tosser
 /// config says about it, which is the state every system was in before there
-/// was an echolist at all.
-void compileEcholists(const amberedit::config::AppConfig& config, bool force) {
+/// was an echolist at all. False where anything was said as a warning.
+bool compileEcholists(const amberedit::config::AppConfig& config, bool force) {
     amberedit::echolist::CompileOptions options;
     options.sources.reserve(config.echolistSources.size());
     for (const auto& source : config.echolistSources) {
@@ -137,6 +140,7 @@ void compileEcholists(const amberedit::config::AppConfig& config, bool force) {
     for (const auto& problem : report.problems) {
         std::cerr << amberedit::i18n::format(_("warning: {0}"), {problem}) << "\n";
     }
+    return report.problems.empty();
 }
 
 /// What is wrong where the layout binds an external utility the config never
@@ -168,7 +172,7 @@ std::string unnamedUtility(const amberedit::config::AppConfig& config,
 int main(int argc, char* argv[]) {
     std::string configPath;
     std::vector<amberedit::config::CfgEntry> overrides;
-    bool forceCompile = false;
+    bool compileOnly = false;
     bool setup = false;
 
     // Before a word is printed, and before anything is read: the usage page,
@@ -198,12 +202,12 @@ int main(int argc, char* argv[]) {
             std::cout << amberedit::kProgramId << "\n";
             return 0;
         }
-        // Forcing it, rather than a mode of its own: the nodelists and the
-        // echolists are compiled when they have changed anyway, so what is left
-        // for a flag to mean is "compile them even though they look unchanged" —
-        // after which this is the same start it would have been.
+        // A mode of its own: the lists are compiled even though they look
+        // unchanged, and nothing else is done. A start compiles them anyway
+        // where they have changed, so what is left for the flag is the run a
+        // script or cron makes, which has no terminal to hand an editor.
         if (arg == "--compile") {
-            forceCompile = true;
+            compileOnly = true;
             continue;
         }
         // A mode of its own, and the only one: it writes a config rather than
@@ -261,10 +265,11 @@ int main(int argc, char* argv[]) {
         if (setup) {
             // -c says which config to read, and this reads none. Where the two
             // are written together it is not clear which of them was meant, and
-            // guessing at that would be guessing at where a config goes.
-            if (!configPath.empty() || !overrides.empty()) {
+            // guessing at that would be guessing at where a config goes. There
+            // is nothing yet for --compile to compile.
+            if (!configPath.empty() || !overrides.empty() || compileOnly) {
                 std::cerr << _("error: --setup writes a config of its own, so it "
-                               "does not take -c or -o")
+                               "does not take -c, -o or --compile")
                           << "\n";
                 printUsage(argv[0]);
                 return 2;
@@ -322,6 +327,19 @@ int main(int argc, char* argv[]) {
         if (!started.warning.empty()) {
             amberedit::ui::error_log::open(appConfig.errorLogPath);
             amberedit::ui::error_log::write("language", started.warning);
+        }
+
+        // Ahead of the keys file and the theme, which are the interface's and
+        // have nothing to say about a run that draws none. A list that will not
+        // compile is a warning at a start, where the mail matters more; here
+        // the lists are the whole of what was asked, and a script running this
+        // has nothing but the status to learn that from. Both are compiled
+        // whatever the first answers, a bad nodelist being no reason to leave
+        // the echolist stale.
+        if (compileOnly) {
+            const bool nodelists = compileNodelists(appConfig, true);
+            const bool echolists = compileEcholists(appConfig, true);
+            return nodelists && echolists ? 0 : 3;
         }
 
         // The keyboard layout, read here so that a `keys` file that cannot be
@@ -382,8 +400,8 @@ int main(int argc, char* argv[]) {
 
         // Before the terminal is taken over, which is the only place there is
         // left to say anything about either of them.
-        compileNodelists(appConfig, forceCompile);
-        compileEcholists(appConfig, forceCompile);
+        compileNodelists(appConfig, false);
+        compileEcholists(appConfig, false);
 
         auto source = amberedit::app::makeAreaSource(appConfig);
         if (!source) {
