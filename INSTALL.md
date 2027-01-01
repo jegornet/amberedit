@@ -18,7 +18,8 @@ There are no other dependencies.
 
 tl::expected and doctest are header-only and wanted only while building; the
 packages are `expected-devel` and `doctest-devel` on RHEL and Fedora,
-`libexpected-dev` and `doctest-dev` on Debian and Ubuntu, `tl-expected` and
+`libexpected-dev` and `doctest-dev` on Debian and Ubuntu, `libexpected-devel`
+and `doctest-devel` on ALT, `tl-expected` and
 `doctest` in Arch's extra and in Homebrew, `expected` and `doctest` in FreeBSD's
 ports, `tl-expected` and `doctest-dev` on Alpine.
 
@@ -28,7 +29,8 @@ the build says so and goes on, and the interface is the English the program is
 written in. Its runtime, `libintl`, is what reads a catalog, and that half is
 required: on glibc it is part of libc and there is nothing to install, on macOS,
 the BSDs and Alpine it is a library of its own. The package is called `gettext`
-everywhere named below, and `gettext-dev` on Alpine.
+everywhere named below, `gettext-dev` on Alpine, and `gettext-tools` on ALT,
+where `msgfmt` is packaged apart from the runtime.
 
 One thing gettext needs is the system's rather than AmberEdit's: **the locale
 you ask for has to exist**. A stock Debian or Ubuntu generates none at all — only
@@ -117,6 +119,17 @@ would read as mojibake. Build against GNU libiconv by adding these to the first
 -DCMAKE_CXX_FLAGS=-I/usr/include/gnu-libiconv
 ```
 
+**ALT Linux p11 and Sisyphus** — as root:
+
+```bash
+apt-get install gcc-c++ make cmake ctest git libncursesw-devel zlib-devel \
+                libexpected-devel doctest-devel gettext-tools glibc-gconv-modules
+```
+
+`make` and `ctest` are packages of their own there, and neither `cmake` nor
+`gcc-c++` pulls them in. p10 is not supported: its ncurses is built with
+the ABI 5 interface, which has no `init_extended_pair`.
+
 Then, on any of them:
 
 ```bash
@@ -140,7 +153,7 @@ directly where it is not.
 in the base glibc on RHEL 8 and later or on Fedora — the gconv modules for them
 are in that package. Without it `iconv_open("CP866")` fails, every
 legacy-encoded message reads as mojibake, and the charset tests fail. The RPM
-depends on it; a build from source has no way to ask. Debian, Ubuntu, Arch,
+depends on it; a build from source has no way to ask. On ALT they are `glibc-gconv-modules`. Debian, Ubuntu, Arch,
 macOS and FreeBSD all carry the full set — on FreeBSD the locales too, so
 `LANG=ru_RU.UTF-8 amberedit` is Russian there with nothing generated first.
 
